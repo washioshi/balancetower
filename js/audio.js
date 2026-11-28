@@ -60,7 +60,7 @@
         a.addEventListener('canplaythrough', () => { if (entry.status === 'loading') entry.status = 'ok'; }, { once: true });
         a.addEventListener('error', () => { entry.status = 'missing'; missing.push(C.seDir + file); reportMissing(); }, { once: true });
       }
-      a.src = C.seDir + file + '?v=2';
+      a.src = C.seDir + file + '?v=3';
       entry.pool.push(a);
     }
   }
@@ -74,7 +74,7 @@
     el.volume = 0;
     el.addEventListener('canplaythrough', () => { if (entry.status === 'loading') entry.status = 'ok'; }, { once: true });
     el.addEventListener('error', () => { entry.status = 'missing'; missing.push(C.bgmDir + file); reportMissing(); }, { once: true });
-    el.src = C.bgmDir + file + '?v=2';
+    el.src = C.bgmDir + file + '?v=3';
   }
 
   Object.keys(C.se).forEach((k) => loadSe(k, C.se[k]));

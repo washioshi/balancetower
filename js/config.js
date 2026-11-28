@@ -13,28 +13,28 @@ window.AUDIO_CONFIG = {
   bgmDir: './assets/bgm/',
   seDir: './assets/se/',
   bgm: {
-    normal: 'bgm_normal.mp3',   // 通常時
-    climax: 'bgm_climax.mp3',   // 高所・フィーバー時
-    title: 'bgm_title.mp3',     // タイトル（無ければ normal を使用）
+    normal: 'bgm_normal_v2.mp3',   // 通常時
+    climax: 'bgm_climax_v2.mp3',   // 高所・フィーバー時
+    title: 'bgm_title_v2.mp3',     // タイトル（無ければ normal を使用）
   },
   se: {
-    drop: 'se_drop.mp3',         // 物体を落とした
-    land: 'se_land.mp3',         // 着地
-    safe: 'se_safe.mp3',         // ギリセーフ！
-    edge: 'se_edge.mp3',         // 攻め置き成功
-    combo: 'se_combo.mp3',       // コンボ加算
-    fever: 'se_fever.mp3',       // フィーバー突入
-    sigh: 'se_sigh.mp3',         // 謎のため息（横風）
-    shake: 'se_shake.mp3',       // スマホのバイブ・机ガタッ
-    warn: 'se_warn.mp3',         // イベント予兆
-    fall: 'se_fall.mp3',         // 1個落ちた
-    collapse: 'se_collapse.mp3', // 崩壊
-    gameover: 'se_gameover.mp3', // ゲームオーバー
-    retry: 'se_retry.mp3',       // リトライ
-    rotate: 'se_rotate.mp3',     // 回転
-    mission: 'se_mission.mp3',   // ミッション達成
-    record: 'se_record.mp3',     // 自己ベスト更新
-    button: 'se_button.mp3',     // UIボタン
+    drop: 'se_drop_v2.mp3',         // 物体を落とした
+    land: 'se_land_v2.mp3',         // 着地
+    safe: 'se_safe_v2.mp3',         // ギリセーフ！
+    edge: 'se_edge_v2.mp3',         // 攻め置き成功
+    combo: 'se_combo_v2.mp3',       // コンボ加算
+    fever: 'se_fever_v2.mp3',       // フィーバー突入
+    sigh: 'se_sigh_v2.mp3',         // 謎のため息（横風）
+    shake: 'se_shake_v2.mp3',       // スマホのバイブ・机ガタッ
+    warn: 'se_warn_v2.mp3',         // イベント予兆
+    fall: 'se_fall_v2.mp3',         // 1個落ちた
+    collapse: 'se_collapse_v2.mp3', // 崩壊
+    gameover: 'se_gameover_v2.mp3', // ゲームオーバー
+    retry: 'se_retry_v2.mp3',       // リトライ
+    rotate: 'se_rotate_v2.mp3',     // 回転
+    mission: 'se_mission_v2.mp3',   // ミッション達成
+    record: 'se_record_v2.mp3',     // 自己ベスト更新
+    button: 'se_button_v2.mp3',     // UIボタン
   },
   defaultVolume: { master: 0.8, bgm: 0.5, se: 0.9 },
   poolSize: 4,               // 同じSEを同時に鳴らせる数
