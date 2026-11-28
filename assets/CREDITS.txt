@@ -1,0 +1,8 @@
+音声素材のクレジット（すべて CC0 ＝ 表記・許諾は不要です）
+
+効果音（SE）
+  Kenney (https://kenney.nl) の以下のパック。CC0。
+  Interface Sounds / Impact Sounds / Digital Audio / RPG Audio / Music Jingles
+BGM
+  bgm_normal.mp3 ... "8bit Bossa"   OpenGameArt.org (https://opengameart.org/content/bossa-nova) CC0
+  bgm_climax.mp3 ... "fight_looped" OpenGameArt.org (https://opengameart.org/content/fast-fight-battle-music-looped) CC0
