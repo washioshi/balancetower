@@ -131,7 +131,7 @@
     if (state.master) {
       state.master.gain.value = m;
       state.seBus.gain.value = state.vol.se;
-      state.bgmBus.gain.value = state.vol.bgm * 0.85;
+      state.bgmBus.gain.value = state.vol.bgm * 0.6;
     }
   }
 
