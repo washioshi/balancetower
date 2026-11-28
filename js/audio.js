@@ -67,7 +67,7 @@
   }
 
   function loadSe(key, file) {
-    // 効果音は Web Audio のバッファで鳴らす（軽量・低遅延）。先にファイルだけ取得しておき、unlock時にデコードする
+    // 効果音は Web Audio のバッファで鳴らす（軽量・低遅延）。読み込み→デコードまで起動直後に済ませる
     const entry = { status: 'loading', raw: null, buf: null };
     state.se[key] = entry;
     fetch(C.seDir + file + '?v=3')
@@ -99,16 +99,19 @@
     el.src = C.bgmDir + file + '?v=3';
   }
 
+  // AudioContext は起動直後に作っておく（タップ前は suspended。デコードは suspended のままでも可能）
+  try { ensureCtxLate(); } catch (e) {}
   Object.keys(C.se).forEach((k) => loadSe(k, C.se[k]));
   Object.keys(C.bgm).forEach((k) => loadBgm(k, C.bgm[k]));
 
   /* ---------- Web Audio（フォールバック） ---------- */
+  function ensureCtxLate() { ensureCtx(); }
   function ensureCtx() {
     if (state.ctx) return state.ctx;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     try {
-      const ctx = new AC();
+      const ctx = new AC({ latencyHint: 'interactive' });
       state.ctx = ctx;
       state.master = ctx.createGain();
       state.seBus = ctx.createGain();
@@ -262,11 +265,11 @@
   const Audio2 = {
     /** ユーザー操作の中で呼ぶ（自動再生制限の解除） */
     unlock() {
-      if (state.unlocked) { if (state.ctx && state.ctx.state === 'suspended') state.ctx.resume(); return; }
+      const ctx = ensureCtx();
+      if (ctx && ctx.state !== 'running') { try { ctx.resume().catch(() => {}); } catch (e) {} }
+      if (state.unlocked) return;
       state.unlocked = true;
       state.unlockAt = performance.now();
-      const ctx = ensureCtx();
-      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
       Object.values(state.se).forEach(decodeSe);
       // BGM: 読み込み完了イベントが来ない端末（iOS等）でも ok 扱いにして、GainNode 経由で音量制御
       Object.values(state.bgm).forEach((b) => { if (b.status === 'loading') b.status = 'ok'; wire(b.el); });
@@ -279,7 +282,7 @@
       const pitch = opt.pitch || 1;
       if (e && e.buf && state.ctx) {
         try {
-          if (state.ctx.state === 'suspended') state.ctx.resume();
+          if (state.ctx.state !== 'running') state.ctx.resume();
           const src = state.ctx.createBufferSource();
           src.buffer = e.buf;
           src.playbackRate.value = pitch;
@@ -288,6 +291,8 @@
           src.connect(g); g.connect(state.seBus);
           src.start();
         } catch (err) { this._synth(key, pitch); }
+      } else if (e && e.status === 'loading') {
+        /* 読み込み中は別の音を出さず無音（数百ms以内に完了する） */
       } else {
         this._synth(key, pitch);
       }
@@ -350,4 +355,13 @@
   };
 
   window.Sound = Audio2;
+
+  // 最初のタップ/キー入力で確実に解除（iOS は touchend/click 内でないと再生許可が下りない）
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach((ev) => {
+    document.addEventListener(ev, () => Audio2.unlock(), { capture: true, passive: true });
+  });
+  // タブ復帰時（iOS はバックグラウンドで止まる）
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.ctx && state.ctx.state !== 'running') { try { state.ctx.resume().catch(() => {}); } catch (e) {} }
+  });
 })();

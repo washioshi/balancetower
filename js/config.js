@@ -18,23 +18,23 @@ window.AUDIO_CONFIG = {
     title: 'bgm_title_v2.mp3',     // タイトル（無ければ normal を使用）
   },
   se: {
-    drop: 'se_drop_v2.mp3',         // 物体を落とした
-    land: 'se_land_v2.mp3',         // 着地
-    safe: 'se_safe_v2.mp3',         // ギリセーフ！
-    edge: 'se_edge_v2.mp3',         // 攻め置き成功
-    combo: 'se_combo_v2.mp3',       // コンボ加算
-    fever: 'se_fever_v2.mp3',       // フィーバー突入
-    sigh: 'se_sigh_v2.mp3',         // 謎のため息（横風）
-    shake: 'se_shake_v2.mp3',       // スマホのバイブ・机ガタッ
-    warn: 'se_warn_v2.mp3',         // イベント予兆
-    fall: 'se_fall_v2.mp3',         // 1個落ちた
-    collapse: 'se_collapse_v2.mp3', // 崩壊
-    gameover: 'se_gameover_v2.mp3', // ゲームオーバー
-    retry: 'se_retry_v2.mp3',       // リトライ
-    rotate: 'se_rotate_v2.mp3',     // 回転
-    mission: 'se_mission_v2.mp3',   // ミッション達成
-    record: 'se_record_v2.mp3',     // 自己ベスト更新
-    button: 'se_button_v2.mp3',     // UIボタン
+    drop: 'se_drop_v3.wav',         // 物体を落とした
+    land: 'se_land_v3.wav',         // 着地
+    safe: 'se_safe_v3.wav',         // ギリセーフ！
+    edge: 'se_edge_v3.wav',         // 攻め置き成功
+    combo: 'se_combo_v3.wav',       // コンボ加算
+    fever: 'se_fever_v3.wav',       // フィーバー突入
+    sigh: 'se_sigh_v3.wav',         // 謎のため息（横風）
+    shake: 'se_shake_v3.wav',       // スマホのバイブ・机ガタッ
+    warn: 'se_warn_v3.wav',         // イベント予兆
+    fall: 'se_fall_v3.wav',         // 1個落ちた
+    collapse: 'se_collapse_v3.wav', // 崩壊
+    gameover: 'se_gameover_v3.wav', // ゲームオーバー
+    retry: 'se_retry_v3.wav',       // リトライ
+    rotate: 'se_rotate_v3.wav',     // 回転
+    mission: 'se_mission_v3.wav',   // ミッション達成
+    record: 'se_record_v3.wav',     // 自己ベスト更新
+    button: 'se_button_v3.wav',     // UIボタン
   },
   defaultVolume: { master: 0.8, bgm: 0.5, se: 0.9 },
   poolSize: 4,               // 同じSEを同時に鳴らせる数
