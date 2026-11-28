@@ -50,6 +50,22 @@
     }, 2500);
   }
 
+  /* iOS/スマホ対策: HTMLAudio の volume は iOS で効かず、canplaythrough も発火しないため
+     Web Audio の GainNode 経由にして音量を制御し、読み込み中のものは再生時に ok 扱いにする */
+  function wire(el) {
+    if (el._wired || !state.ctx) return;
+    el._wired = true;
+    try {
+      const src = state.ctx.createMediaElementSource(el);
+      const g = state.ctx.createGain();
+      src.connect(g); g.connect(state.ctx.destination);
+      el._g = g; el.volume = 1;
+    } catch (e) { el._g = null; }
+  }
+  function setVol(el, v) {
+    if (el._g) el._g.gain.value = v; else el.volume = v;
+  }
+
   function loadSe(key, file) {
     const entry = { status: 'loading', pool: [], idx: 0 };
     state.se[key] = entry;
@@ -245,6 +261,9 @@
       state.unlockAt = performance.now();
       const ctx = ensureCtx();
       if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      // 読み込み完了イベントが来ない端末（iOS等）でも、ファイルがあれば ok 扱いにする
+      Object.values(state.se).forEach((e) => { if (e.status === 'loading') e.status = 'ok'; e.pool.forEach(wire); });
+      Object.values(state.bgm).forEach((b) => { if (b.status === 'loading') b.status = 'ok'; wire(b.el); });
       // HTMLAudio もユーザー操作内で一度触っておく（iOS対策）
       Object.values(state.se).forEach((e) => {
         if (e.status === 'ok') { const a = e.pool[0]; a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); }
@@ -261,7 +280,7 @@
         e.idx = (e.idx + 1) % e.pool.length;
         try {
           a.currentTime = 0;
-          a.volume = Math.min(1, state.vol.master * state.vol.se * (opt.vol || 1));
+          setVol(a, Math.min(1, state.vol.master * state.vol.se * (opt.vol || 1)));
           a.playbackRate = pitch;
           const p = a.play();
           if (p && p.catch) p.catch(() => this._synth(key, pitch));
@@ -303,7 +322,7 @@
         if (target > 0) usedFile = true;
         b.cur += (target - b.cur) * Math.min(1, dt * 2.5);
         const v = state.muted ? 0 : b.cur * state.vol.master * state.vol.bgm;
-        b.el.volume = Math.max(0, Math.min(1, v));
+        setVol(b.el, Math.max(0, Math.min(1, v)));
         if (b.cur > 0.01 && b.el.paused) b.el.play().catch(() => { b.status = 'missing'; });
         if (b.cur <= 0.01 && !b.el.paused) b.el.pause();
         // 緊張度・フィーバーでテンポ（ピッチ）を少し上げる
