@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1d2740">
+<title>限界バランス・タワー</title>
+<meta name="description" content="どう考えても積み上がらないクソ物体を、積め。物理演算クソバランスゲーム。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="side" aria-hidden="true">
+    <div class="side-card">
+      <h3>操作（PC）</h3>
+      <dl>
+        <dt>マウス / ← →</dt><dd>位置を決める（Shiftで微調整）</dd>
+        <dt>クリック / Space / ↓</dt><dd>落とす</dd>
+        <dt>右クリック / ホイール / Q E ↑</dt><dd>90°回転</dd>
+        <dt>P / Esc</dt><dd>ポーズ</dd>
+        <dt>M</dt><dd>音のON/OFF</dd>
+        <dt>R / Enter</dt><dd>リザルトからすぐリトライ</dd>
+      </dl>
+    </div>
+    <div class="side-card" id="side-next">
+      <h3>次のクソ物体のコツ</h3>
+      <p id="side-tip">—</p>
+    </div>
+  </aside>
+
+  <div id="frame">
+    <canvas id="cv"></canvas>
+
+    <!-- ===== HUD ===== -->
+    <div id="hud" class="hidden">
+      <div class="hb hb-height">
+        <div class="lbl">高さ</div>
+        <div class="big"><span id="h-val">0.00</span><small>m</small></div>
+        <div class="best" id="h-best">BEST 0.00m</div>
+      </div>
+      <div class="hb hb-score">
+        <div class="lbl">SCORE</div>
+        <div class="big" id="s-val">0</div>
+        <div class="mult" id="mult">×1.0</div>
+      </div>
+      <div class="hb hb-next">
+        <div class="lbl">つぎのゴミ</div>
+        <canvas id="next-cv" width="200" height="140"></canvas>
+        <div class="next-name" id="next-name">—</div>
+      </div>
+      <div class="hud-row">
+        <div id="lives" aria-label="のこりメンタル"></div>
+        <div id="combo" class="combo"></div>
+      </div>
+      <div id="fever" class="fever"><div id="fever-fill"></div><span>FEVER</span></div>
+      <ul id="missions"></ul>
+      <div class="hud-btns">
+        <button id="btn-pause" class="ibtn" aria-label="ポーズ"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+        <button id="btn-mute" class="ibtn" aria-label="音のON/OFF"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 8.5c1.5 1.8 1.5 5.2 0 7M18.5 6c3 3.3 3 8.7 0 12" fill="none" stroke-width="2.2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      </div>
+      <button id="btn-rotate" aria-label="回転"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke-width="3" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15z"/></svg><span>回転</span></button>
+      <div id="hint" class="hint"></div>
+      <div id="tip" class="tip"></div>
+      <div class="hgauge" aria-hidden="true"><div class="hgauge-fill" id="hg-fill"></div><div class="hgauge-best" id="hg-best"></div></div>
+    </div>
+
+    <div id="banner" class="banner"></div>
+    <div id="cutin" class="cutin"></div>
+    <div id="stamp" class="stamp"></div>
+    <div id="toasts"></div>
+
+    <!-- ===== タイトル ===== -->
+    <section id="scr-title" class="screen show">
+      <div class="title-wrap">
+        <div class="logo">
+          <span class="logo-sub">物理演算クソバランスゲーム</span>
+          <div class="sticker"><b>ギリセーフ!</b></div>
+          <h1><span><i class="c-red">限</i><i class="c-orange">界</i></span><span><i class="c-yellow">バ</i><i class="c-green">ラ</i><i class="c-teal">ン</i><i class="c-blue">ス</i></span><span><i class="c-orange">タ</i><i class="c-red">ワ</i><i class="c-yellow">ー</i><i class="c-green">!</i></span></h1>
+        </div>
+        <p class="catch">どう考えても積み上がらない<br>クソ物体を、積め。</p>
+        <button id="btn-start" class="btn btn-primary big"><span class="coin"></span>スタート</button>
+        <ol class="howto">
+          <li><b>1</b>ドラッグで位置を決める</li>
+          <li><b>2</b>指をはなして落とす</li>
+          <li><b>3</b>端に攻めるほど高得点</li>
+        </ol>
+        <div class="row">
+          <button id="btn-catalog" class="btn">クソ物体カタログ</button>
+          <button id="btn-records" class="btn">記録・称号</button>
+        </div>
+        <div class="title-best" id="title-best"></div>
+      </div>
+    </section>
+
+    <!-- ===== ポーズ ===== -->
+    <section id="scr-pause" class="screen">
+      <div class="panel">
+        <h2>ポーズ中</h2>
+        <button id="btn-resume" class="btn btn-primary big">つづける</button>
+        <button id="btn-restart" class="btn">最初からやり直す</button>
+        <div class="vol">
+          <label>BGM <input type="range" id="vol-bgm" min="0" max="1" step="0.05"></label>
+          <label>効果音 <input type="range" id="vol-se" min="0" max="1" step="0.05"></label>
+          <button id="btn-mute2" class="btn small">音：ON</button>
+        </div>
+        <ul id="pause-missions" class="plist"></ul>
+        <button id="btn-quit" class="btn small ghost">タイトルへ</button>
+      </div>
+    </section>
+
+    <!-- ===== リザルト ===== -->
+    <section id="scr-result" class="screen">
+      <div class="result-wrap">
+        <canvas id="card" width="1080" height="1350"></canvas>
+        <div id="result-news" class="news"></div>
+        <button id="btn-retry" class="btn btn-primary big"><span class="coin"></span>もう1回!<small>（R / Enter）</small></button>
+        <div class="row">
+          <button id="btn-share" class="btn">画像で共有</button>
+          <button id="btn-post" class="btn">Xにポスト</button>
+          <button id="btn-totitle" class="btn ghost">タイトル</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== カタログ ===== -->
+    <section id="scr-catalog" class="screen">
+      <div class="panel wide">
+        <h2>クソ物体カタログ</h2>
+        <div id="catalog" class="catalog"></div>
+        <button class="btn btn-back">もどる</button>
+      </div>
+    </section>
+
+    <!-- ===== 記録 ===== -->
+    <section id="scr-records" class="screen">
+      <div class="panel wide">
+        <h2>記録・称号</h2>
+        <div id="records"></div>
+        <button class="btn btn-back">もどる</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="js/lib/matter.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/objects.js"></script>
+<script src="js/save.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>限界バランス・タワー 自動テスト</title>
+<style>body{font:13px/1.5 monospace;background:#111;color:#eee;padding:12px} .ok{color:#6f6} .ng{color:#f66}</style>
+</head><body>
+<h1>自動テスト</h1>
+<pre id="out">running...</pre>
+<script>
+  window.__errors = [];
+  window.addEventListener('error', (e) => window.__errors.push(String(e.message) + ' @' + e.lineno));
+</script>
+<script src="../js/lib/matter.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/objects.js"></script>
+<script src="../js/save.js"></script>
+<script src="../js/game.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/bot.js"></script>
+<script>
+(function () {
+  const M = Matter, G = GAME_CONFIG, O = Objs;
+  const lines = [];
+  let pass = 0, fail = 0;
+  const log = (s) => lines.push(s);
+  function check(name, cond, info) {
+    if (cond) pass++; else fail++;
+    log(`${cond ? '[OK]' : '[NG]'} ${name}${info !== undefined ? '  -> ' + info : ''}`);
+  }
+  const t0 = performance.now();
+
+  /* ---------- 1. 見た目と当たり判定の一致 ---------- */
+  (function () {
+    const eng = M.Engine.create(); eng.gravity.y = 1;
+    let worst = 0;
+    O.ORDER.forEach((type) => {
+      const b = O.build(type, 270, 0, 1);
+      M.Body.setAngle(b, 0.7); M.Body.setPosition(b, { x: 300, y: 50 });
+      const parts = b.parts.length > 1 ? b.parts.slice(1) : [b];
+      const c = Math.cos(b.angle), s = Math.sin(b.angle);
+      parts.forEach((p, i) => p.vertices.forEach((v, j) => {
+        const l = b.plugin.localParts[i][j];
+        const x = b.position.x + l.x * c - l.y * s, y = b.position.y + l.x * s + l.y * c;
+        worst = Math.max(worst, Math.hypot(x - v.x, y - v.y));
+      }));
+    });
+    check('描画用の形状 = 当たり判定（回転後の最大ずれ px）', worst < 0.01, worst.toFixed(5));
+  })();
+
+  /* ---------- 2. 物体の個性 ---------- */
+  function world() {
+    const eng = M.Engine.create({ positionIterations: 12, velocityIterations: 10 });
+    eng.gravity.y = 1.1;
+    const floor = M.Bodies.rectangle(270, 20, 500, 40, { isStatic: true, friction: 0.9 });
+    M.World.add(eng.world, floor);
+    return eng;
+  }
+  function run(eng, sec, fn) { for (let i = 0; i < sec * 120; i++) { if (fn) fn(i); M.Engine.update(eng, 1000 / 120); } }
+
+  // プリンは先輩の跳ねを吸収する
+  function bounceOn(baseType, dropType) {
+    const g = new Game({ headless: true });
+    g.start(1);
+    g.held = null; g.spawnT = 999;
+    const base = O.build(baseType, 270, -40, 1);
+    base.plugin.eval = { done: true }; base.plugin.calmT = 0;
+    M.World.add(g.engine.world, base); g.bodies.push(base);
+    for (let i = 0; i < 120; i++) g.update(1 / 60);
+    const s = O.build(dropType || 'senpai', 270, -300, 1);
+    s.plugin.eval = { t0: g.t, touched: false, calm: 0, done: false };
+    s.plugin.calmT = 0;
+    M.World.add(g.engine.world, s); g.bodies.push(s);
+    let touched = false, minY = Infinity, contactY = 0;
+    for (let i = 0; i < 120; i++) {
+      g.update(1 / 60);
+      if (!touched && s.plugin.eval.touched) { touched = true; contactY = s.position.y; }
+      if (touched) minY = Math.min(minY, s.position.y);
+    }
+    return contactY - minY; // 接触後にどれだけ跳ね上がったか
+  }
+  const bBox = bounceOn('box'), bPud = bounceOn('pudding');
+  check('トゲトゲは段ボールの上だと跳ねる / プリンの上だと跳ねない', bBox > 8 && bPud < bBox * 0.4, `段ボール上 ${bBox.toFixed(1)}px / プリン上 ${bPud.toFixed(1)}px`);
+
+  // 豆腐は斜面で滑る（段ボールは止まる）
+  function slide(type, deg) {
+    const g = new Game({ headless: true });
+    g.start(9); g.held = null; g.spawnT = 9999;
+    const rad = (deg || 14) * Math.PI / 180;
+    const ramp = M.Bodies.rectangle(270, -60, 300, 20, { isStatic: true, angle: rad, friction: 0.9, frictionStatic: 1 });
+    M.World.add(g.engine.world, ramp);
+    const b = O.build(type, 270 + 37 * Math.sin(rad), -60 - 37 * Math.cos(rad), 1);
+    M.Body.setAngle(b, rad);
+    b.plugin.eval = { done: true }; b.plugin.calmT = 0;
+    M.World.add(g.engine.world, b); g.bodies.push(b);
+    const x0 = b.position.x;
+    for (let i = 0; i < 90; i++) g.update(1 / 60);
+    return Math.abs(b.position.x - x0);
+  }
+  const sTofu = slide('tofu'), sBox = slide('box'), sPud = slide('pudding');
+  check('豆腐は14°の斜面で滑る / 段ボールは止まる', sTofu > 60 && sBox < 10, `豆腐 ${sTofu.toFixed(0)}px / 段ボール ${sBox.toFixed(1)}px / プリン ${sPud.toFixed(0)}px`);
+  const sFlat = slide('tofu', 0.5);
+  check('豆腐でも水平な面なら止まる（置き方で対処できる）', sFlat < 4, sFlat.toFixed(1) + 'px');
+
+  // 攻め置き判定（重心が足場の端に寄るほど高評価）
+  function edgeLabel(dx) {
+    const g = new Game({ headless: true });
+    let lab = 'none';
+    g.on('place', (p) => { if (p.type === 'box' && g.count === 2) lab = p.label || 'none'; });
+    g.start(11);
+    g.aimTo(270); g.held.x = g.held.tx; g.drop();
+    for (let i = 0; i < 150; i++) g.update(1 / 60);
+    // 2個目もテスト用に段ボールにする
+    g.held = null; g.next = 'box'; g.spawnHeld();
+    g.aimTo(270 + dx); g.held.x = g.held.tx; g.drop();
+    for (let i = 0; i < 200; i++) g.update(1 / 60);
+    return lab;
+  }
+  const e0 = edgeLabel(0), e35 = edgeLabel(31), e45 = edgeLabel(38);
+  check('攻め置き判定：中央=なし / 31pxずらし=攻め置き / 38pxずらし=限界攻め', e0 === 'none' && e35 === '攻め置き' && e45 === '限界攻め！', `${e0} / ${e35} / ${e45}`);
+
+  /* ---------- 2b. 新しいクソ物体の個性 ---------- */
+  (function () {
+    check('クソ物体は18種', O.ORDER.length === 18 && O.ORDER.every((k) => O.DEFS[k]) && Object.keys(O.DEFS).length === 18, O.ORDER.length);
+    // ボーリング玉は軽く押すと転がり続ける
+    function nudge(type) {
+      const g = new Game({ headless: true }); g.start(4); g.held = null; g.spawnT = 9999;
+      const b = O.build(type, 270, -60, 1); b.plugin.eval = { done: true }; b.plugin.calmT = 0;
+      M.World.add(g.engine.world, b); g.bodies.push(b);
+      for (let i = 0; i < 60; i++) g.update(1 / 60);
+      const x0 = b.position.x; M.Body.setVelocity(b, { x: 2, y: 0 });
+      for (let i = 0; i < 60; i++) g.update(1 / 60);
+      return Math.abs(b.position.x - x0);
+    }
+    const nb = nudge('bowling'), nw = nudge('tire'), nx = nudge('box');
+    check('ボーリング玉・タイヤは押すと転がる / 段ボールはすぐ止まる', nb > nx * 3 && nw > nx * 2, `玉 ${nb.toFixed(0)}px / タイヤ ${nw.toFixed(0)}px / 段ボール ${nx.toFixed(0)}px`);
+    // パンケーキはベタつく：傾いたパンケーキの上の豆腐は滑らない
+    function tofuOn(baseType) {
+      const g = new Game({ headless: true }); g.start(6); g.held = null; g.spawnT = 9999;
+      const rad = 12 * Math.PI / 180;
+      const base = O.build(baseType, 270, -60, 1); M.Body.setStatic(base, true); M.Body.setAngle(base, rad);
+      M.World.add(g.engine.world, base);
+      const h = base.plugin.bbox.h / 2 + 26;
+      const b = O.build('tofu', 270 + h * Math.sin(rad), -60 - h * Math.cos(rad), 1); M.Body.setAngle(b, rad);
+      b.plugin.eval = { done: true }; b.plugin.calmT = 0; M.World.add(g.engine.world, b); g.bodies.push(b);
+      const x0 = b.position.x; for (let i = 0; i < 90; i++) g.update(1 / 60);
+      return Math.abs(b.position.x - x0);
+    }
+    const tp = tofuOn('pancake'), tb = tofuOn('plates');
+    check('パンケーキの上なら豆腐も止まる（お皿の上だと滑る）', tp < 6 && tb > tp * 4, `パンケーキ ${tp.toFixed(1)}px / お皿 ${tb.toFixed(0)}px`);
+    // ばねは落ちてきた物を大きく跳ね返す
+    const bs = bounceOn('spring', 'box'), bb = bounceOn('box', 'box');
+    check('ばねの上に落とした段ボールは跳ね返る', bs > 15 && bs > bb * 3, `ばね ${bs.toFixed(1)}px / 段ボール ${bb.toFixed(1)}px`);
+    // サボテンはチクッと押し返す
+    (function () {
+      const g = new Game({ headless: true }); g.start(8); g.held = null; g.spawnT = 9999;
+      const c = O.build('cactus', 270, -60, 1); c.plugin.eval = { done: true }; c.plugin.calmT = 0;
+      M.World.add(g.engine.world, c); g.bodies.push(c);
+      for (let i = 0; i < 60; i++) g.update(1 / 60);
+      const b = O.build('box', 280, -260, 1); b.plugin.eval = { t0: g.t, touched: false, calm: 0, done: false }; b.plugin.calmT = 0;
+      M.World.add(g.engine.world, b); g.bodies.push(b);
+      for (let i = 0; i < 120; i++) g.update(1 / 60);
+      const n = g.incidents.filter((x) => x.id === 'cactus').length;
+      check('サボテンに落とすと「チクッ」と押し返される', n >= 1, n + '回');
+    })();
+    // 段階的な解禁：最初の4個には新しいクセ物体が出ない
+    (function () {
+      let early = 0;
+      for (let s = 0; s < 200; s++) {
+        const g = new Game({ headless: true }); g.start(s);
+        const seq = [g.held.type, g.next];
+        for (let i = 0; i < 3; i++) seq.push(g.genType());
+        seq.forEach((t, i) => { if (O.DEFS[t].min > i) early++; });
+      }
+      check('序盤は覚えやすい物だけ（解禁前の物体が出ない）', early === 0, early + '件');
+    })();
+  })();
+
+  // 焼きそばUFOは重心が麺側に偏る
+  (function () {
+    const b = O.build('ufo', 270, 0, 1);
+    const cup = b.parts[1];
+    const cupCx = cup.vertices.reduce((a, v) => a + v.x, 0) / cup.vertices.length;
+    const off = b.position.x - cupCx;
+    check('焼きそばUFOの重心が麺側(+x)に偏っている', off > 12, `重心オフセット ${off.toFixed(1)}px`);
+    const bl = O.build('ufo', 270, 0, -1);
+    const cl = bl.parts[1].vertices.reduce((a, v) => a + v.x, 0) / 4;
+    check('向き(facing=-1)で重心が反対側になる', bl.position.x - cl < -12, (bl.position.x - cl).toFixed(1));
+  })();
+
+  // 猫は重い
+  (function () {
+    const m = {}; O.ORDER.forEach((k) => m[k] = O.build(k, 0, 0, 1).mass.toFixed(1));
+    check('猫・辞書が重く、段ボールが軽い', +m.cat > +m.box * 1.8 && +m.jisho > +m.box, JSON.stringify(m));
+  })();
+
+  /* ---------- 3. 物体の周期イベント（猫の寝返り・スマホの着信・先輩のムカッ） ---------- */
+  ['cat', 'phone', 'senpai'].forEach((type) => {
+    const g = new Game({ headless: true });
+    g.start(5); g.held = null; g.spawnT = 9999;
+    const b = O.build(type, 270, -60, 1);
+    if (type === 'phone') M.Body.setAngle(b, Math.PI / 2);
+    b.plugin.eval = { done: true }; b.plugin.calmT = 0; b.plugin.settledOnce = false;
+    g.initBehavior(b);
+    M.World.add(g.engine.world, b); g.bodies.push(b);
+    let warned = false;
+    for (let i = 0; i < 60 * 18; i++) {
+      g.update(1 / 60);
+      const fx = b.plugin.fx;
+      if (fx.rollWarn || fx.ringWarn || fx.madWarn) warned = true;
+    }
+    const inc = g.incidents.filter((x) => x.id === type).length;
+    check(`${O.DEFS[type].short}：予兆が出てから発動する`, warned && inc >= 1, `予兆=${warned} 発動=${inc}回 落下=${b.plugin.fallen ? 'あり' : 'なし'}`);
+    check(`${O.DEFS[type].short}：単体なら机から落ちない（理不尽でない強さ）`, !b.plugin.fallen);
+  });
+
+  /* ---------- 4. 出現ロジック ---------- */
+  (function () {
+    const g = new Game({ headless: true });
+    g.start(42);
+    const seq = [];
+    for (let i = 0; i < 3000; i++) seq.push(g.genType());
+    let triple = 0, senpai2 = 0, nonflat3 = 0, maxGap = 0, gap = 0;
+    for (let i = 0; i < seq.length; i++) {
+      if (i >= 2 && seq[i] === seq[i - 1] && seq[i] === seq[i - 2]) triple++;
+      if (i >= 1 && seq[i] === 'senpai' && seq[i - 1] === 'senpai') senpai2++;
+      if (i >= 2 && [0, 1, 2].every((k) => !O.DEFS[seq[i - k]].flat)) nonflat3++;
+      gap = (seq[i] === 'box' || seq[i] === 'jisho') ? 0 : gap + 1; maxGap = Math.max(maxGap, gap);
+    }
+    const cnt = {}; seq.forEach((s) => cnt[s] = (cnt[s] || 0) + 1);
+    check('同じ物体の3連続なし', triple === 0, triple);
+    check('先輩の2連続なし', senpai2 === 0, senpai2);
+    check('クセ強（上が平らでない物）の3連続なし', nonflat3 === 0, nonflat3);
+    check('救済の平たい物（段ボール/辞書）が8個以内に必ず来る', maxGap <= 8, '最大間隔 ' + maxGap);
+    log('   出現比率: ' + JSON.stringify(cnt));
+    const g2 = new Game({ headless: true }); g2.start(7);
+    check('最初の3個は固定（段ボール→プリン→猫）', g2.held.type === 'box' && g2.next === 'pudding', g2.held.type + ',' + g2.next);
+  })();
+
+  /* ---------- 5. 落下とゲームオーバー ---------- */
+  (function () {
+    const g = new Game({ headless: true });
+    let result = null, falls = 0;
+    g.on('result', (r) => result = r);
+    g.on('fall', () => falls++);
+    g.start(3);
+    for (let n = 0; n < 3; n++) {
+      for (let i = 0; i < 60 && !g.held; i++) g.update(1 / 60);
+      g.aimTo(20); g.held.x = g.held.tx; g.drop();
+      for (let i = 0; i < 60 * 3; i++) g.update(1 / 60);
+    }
+    for (let i = 0; i < 60 * 3; i++) g.update(1 / 60);
+    check('机の外に3回落とすとゲームオーバー', g.phase === 'over' && g.lives === 0, `phase=${g.phase} lives=${g.lives} fall通知=${falls}`);
+    check('リザルトが届き、死因が「足場のない所に落とした」', result && result.causeId === 'miss', result && result.causeText);
+  })();
+
+  /* ---------- 6. イベントの公平性（中央に積んだ塔はイベント単体で崩れない） ---------- */
+  ['sigh', 'tilt'].forEach((type) => {
+    let survived = 0;
+    const N = 6;
+    for (let s = 0; s < N; s++) {
+      const g = new Game({ headless: true });
+      g.start(100 + s); g.held = null; g.spawnT = 9999;
+      const types = ['box', 'cat', 'tofu', 'box', 'jisho', 'pudding'];
+      types.forEach((t, i) => {
+        const b = O.build(t, 270, -40 - i * 75, 1);
+        b.plugin.eval = { done: true }; b.plugin.calmT = 0; g.initBehavior(b);
+        b.plugin.fx.rollT = b.plugin.fx.ringT = b.plugin.fx.madT = 999;
+        M.World.add(g.engine.world, b); g.bodies.push(b);
+        for (let k = 0; k < 90; k++) g.update(1 / 60);
+      });
+      const before = g.bodies.filter((b) => b.plugin.fallen).length;
+      g.count = 10; g.height = 2;
+      g.startEvent(type);
+      g.event.dir = s % 2 ? 1 : -1;
+      for (let k = 0; k < 60 * 9; k++) g.update(1 / 60);
+      const after = g.bodies.filter((b) => b.plugin.fallen).length;
+      if (before === 0 && after === 0) survived++;
+    }
+    check(`イベント「${type === 'sigh' ? '謎のため息' : '机の傾き'}」: 中央の6段タワー(豆腐・プリン入り)は耐えられる`, survived >= N - 2, `${survived}/${N} 生存`);
+  });
+
+  /* ---------- 7. ボットで大量プレイ（バランス確認） ---------- */
+  function playMany(style, N, maxSec) {
+    const agg = { heldChecks: 0, heldBad: 0, runs: 0, drops: 0, count: 0, height: 0, giri: 0, edge: 0, fever: 0, recover: 0, score: 0, dur: 0, events: 0, causes: {}, heights: [], giriRuns: 0, maxCombo: 0, missions: 0 };
+    for (let s = 0; s < N; s++) {
+      const g = new Game({ headless: true, bestHeight: 1.2 });
+      const rngB = (function (a) { return function () { a = (a * 16807) % 2147483647; return a / 2147483647; }; })(s * 7 + 11);
+      const bot = new Bot(g, style, rngB);
+      let res = null, ev = 0;
+      g.on('result', (r) => res = r);
+      g.on('eventOn', () => ev++);
+      g.start(1000 + s);
+      let t = 0;
+      while (!res && t < maxSec) {
+        bot.update(1 / 60); g.update(1 / 60); t += 1 / 60;
+        if (g.held && g.phase === "play") { agg.heldChecks++; if (g.held.y > g.topAll() - 90) agg.heldBad++; }
+      }
+      if (!res) res = g.buildResult();
+      agg.runs++; agg.drops += res.drops; agg.count += res.count; agg.height += res.height; agg.giri += res.giri;
+      agg.edge += res.edge; agg.fever += res.fever; agg.recover += res.recover; agg.score += res.score; agg.dur += t; agg.events += ev;
+      agg.causes[res.causeText] = (agg.causes[res.causeText] || 0) + 1; agg.heights.push(res.height.toFixed(2));
+      if (res.giri > 0) agg.giriRuns++;
+      agg.maxCombo += res.maxCombo; agg.missions += res.missionsDone;
+    }
+    const n = agg.runs;
+    log(`\n  [${style}] ${n}回プレイ（1プレイ最大${maxSec}秒）`);
+    log(`   平均: 時間 ${(agg.dur / n).toFixed(0)}秒 / 落とした数 ${(agg.drops / n).toFixed(1)} / 積めた数 ${(agg.count / n).toFixed(1)} / 高さ ${(agg.height / n).toFixed(2)}m / スコア ${(agg.score / n).toFixed(0)}`);
+    log(`   平均: ギリセーフ ${(agg.giri / n).toFixed(2)}回 (発生したプレイ ${agg.giriRuns}/${n}) / 攻め置き ${(agg.edge / n).toFixed(1)} / フィーバー ${(agg.fever / n).toFixed(2)} / 神リカバリー ${(agg.recover / n).toFixed(2)} / イベント ${(agg.events / n).toFixed(1)} / 最大コンボ ${(agg.maxCombo / n).toFixed(1)} / ミッション ${(agg.missions / n).toFixed(1)}`);
+    log('   高さ: ' + agg.heights.join(' '));
+    log('   死因: ' + JSON.stringify(agg.causes));
+    return { heldBad: agg.heldBad, heldChecks: agg.heldChecks, n, avgDur: agg.dur / n, avgH: agg.height / n, giriRate: agg.giriRuns / n, avgEdge: agg.edge / n, avgScore: agg.score / n, avgCount: agg.count / n, avgFever: agg.fever / n, causes: agg.causes };
+  }
+  const center = playMany('center', 14, 420);
+  const greedy = playMany('greedy', 14, 420);
+  const rnd = playMany('random', 10, 300);
+  check('堅実プレイ: 1プレイが長すぎない（平均7分未満で決着）', center.avgDur < 400, center.avgDur.toFixed(0) + '秒');
+  check('堅実プレイ: 1m以上積める（理不尽すぎない）', center.avgH > 1.0, center.avgH.toFixed(2) + 'm');
+  check('適当プレイは堅実プレイより低い（腕が反映される）', rnd.avgH < center.avgH, `適当 ${rnd.avgH.toFixed(2)}m < 堅実 ${center.avgH.toFixed(2)}m`);
+  check('攻めプレイは1個あたりの得点が高い（リスクに見合うリターン）', greedy.avgScore / Math.max(1, greedy.avgCount) > center.avgScore / Math.max(1, center.avgCount),
+    `攻め ${(greedy.avgScore / Math.max(1, greedy.avgCount)).toFixed(0)}点/個 vs 堅実 ${(center.avgScore / Math.max(1, center.avgCount)).toFixed(0)}点/個`);
+  check('ギリセーフがプレイ中に実際に起きる', center.giriRate + greedy.giriRate > 0.5, `堅実 ${(center.giriRate * 100).toFixed(0)}% / 攻め ${(greedy.giriRate * 100).toFixed(0)}% のプレイで発生`);
+  check('手元の物体は常にタワーより上にある（めり込み無し）', center.heldBad + greedy.heldBad + rnd.heldBad === 0, `違反 ${center.heldBad + greedy.heldBad + rnd.heldBad} / ${center.heldChecks + greedy.heldChecks + rnd.heldChecks}フレーム`);
+  check('死因が1種類に偏りすぎない', Object.keys(Object.assign({}, center.causes, greedy.causes, rnd.causes)).length >= 3);
+
+  /* ---------- 8. 保存・称号 ---------- */
+  const __bk = localStorage.getItem('genkai_tower_save_v1');
+  (function () {
+    const m = Save.commitRun({ height: 2.1, score: 3000, count: 12, giri: 4, fever: 1, missionsDone: 2, placed: { cat: 3 }, causeId: 'tofu', recover: 0, maxNoMiss: 12, edge: 1 });
+    check('称号：最もレアなものが選ばれる', m.title && m.title.id === 'giri', m.title && m.title.name);
+    // プレイヤーの記録を消さないよう、テスト前の保存データに戻す
+    if (__bk === null) localStorage.removeItem('genkai_tower_save_v1'); else localStorage.setItem('genkai_tower_save_v1', __bk);
+  })();
+
+  check('JSエラーなし', window.__errors.length === 0, window.__errors.join(' | '));
+  lines.unshift(`合格 ${pass} / 不合格 ${fail}   (${((performance.now() - t0) / 1000).toFixed(1)}秒)\n`);
+  document.getElementById('out').textContent = lines.join('\n');
+})();
+</script>
+</body></html>
