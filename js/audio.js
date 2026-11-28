@@ -67,18 +67,24 @@
   }
 
   function loadSe(key, file) {
-    const entry = { status: 'loading', pool: [], idx: 0 };
+    // 効果音は Web Audio のバッファで鳴らす（軽量・低遅延）。先にファイルだけ取得しておき、unlock時にデコードする
+    const entry = { status: 'loading', raw: null, buf: null };
     state.se[key] = entry;
-    for (let i = 0; i < C.poolSize; i++) {
-      const a = new Audio();
-      a.preload = 'auto';
-      if (i === 0) {
-        a.addEventListener('canplaythrough', () => { if (entry.status === 'loading') entry.status = 'ok'; }, { once: true });
-        a.addEventListener('error', () => { entry.status = 'missing'; missing.push(C.seDir + file); reportMissing(); }, { once: true });
-      }
-      a.src = C.seDir + file + '?v=3';
-      entry.pool.push(a);
-    }
+    fetch(C.seDir + file + '?v=3')
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((ab) => { entry.raw = ab; decodeSe(entry); })
+      .catch(() => { entry.status = 'missing'; missing.push(C.seDir + file); reportMissing(); });
+  }
+  function decodeSe(entry) {
+    if (!entry.raw || !state.ctx || entry.buf || entry.decoding) return;
+    entry.decoding = true;
+    const raw = entry.raw; entry.raw = null;
+    const done = (b) => { entry.buf = b; entry.status = 'ok'; };
+    const fail = () => { entry.status = 'missing'; };
+    try {
+      const p = state.ctx.decodeAudioData(raw, done, fail);
+      if (p && p.then) p.then(done, fail);
+    } catch (e) { fail(); }
   }
 
   function loadBgm(key, file) {
@@ -261,13 +267,9 @@
       state.unlockAt = performance.now();
       const ctx = ensureCtx();
       if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
-      // 読み込み完了イベントが来ない端末（iOS等）でも、ファイルがあれば ok 扱いにする
-      Object.values(state.se).forEach((e) => { if (e.status === 'loading') e.status = 'ok'; e.pool.forEach(wire); });
+      Object.values(state.se).forEach(decodeSe);
+      // BGM: 読み込み完了イベントが来ない端末（iOS等）でも ok 扱いにして、GainNode 経由で音量制御
       Object.values(state.bgm).forEach((b) => { if (b.status === 'loading') b.status = 'ok'; wire(b.el); });
-      // HTMLAudio もユーザー操作内で一度触っておく（iOS対策）
-      Object.values(state.se).forEach((e) => {
-        if (e.status === 'ok') { const a = e.pool[0]; a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); }
-      });
     },
 
     play(key, opt) {
@@ -275,15 +277,16 @@
       if (state.muted || !state.unlocked) return;
       const e = state.se[key];
       const pitch = opt.pitch || 1;
-      if (e && e.status === 'ok') {
-        const a = e.pool[e.idx];
-        e.idx = (e.idx + 1) % e.pool.length;
+      if (e && e.buf && state.ctx) {
         try {
-          a.currentTime = 0;
-          setVol(a, Math.min(1, state.vol.master * state.vol.se * (opt.vol || 1)));
-          a.playbackRate = pitch;
-          const p = a.play();
-          if (p && p.catch) p.catch(() => this._synth(key, pitch));
+          if (state.ctx.state === 'suspended') state.ctx.resume();
+          const src = state.ctx.createBufferSource();
+          src.buffer = e.buf;
+          src.playbackRate.value = pitch;
+          const g = state.ctx.createGain();
+          g.gain.value = Math.min(2, opt.vol || 1);
+          src.connect(g); g.connect(state.seBus);
+          src.start();
         } catch (err) { this._synth(key, pitch); }
       } else {
         this._synth(key, pitch);
