@@ -131,7 +131,7 @@
     if (state.master) {
       state.master.gain.value = m;
       state.seBus.gain.value = state.vol.se;
-      state.bgmBus.gain.value = state.vol.bgm * 0.55;
+      state.bgmBus.gain.value = state.vol.bgm * 0.85;
     }
   }
 
@@ -158,7 +158,7 @@
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(bus || state.seBus);
+    o.connect(g); g.connect(bus || state.curBus || state.seBus);
     o.start(t0); o.stop(t0 + dur + 0.05);
   }
 
@@ -172,10 +172,11 @@
     const g = ctx.createGain();
     g.gain.setValueAtTime(vol, t0);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    s.connect(f); f.connect(g); g.connect(bus || state.seBus);
+    s.connect(f); f.connect(g); g.connect(bus || state.curBus || state.seBus);
     s.start(t0, Math.random() * 0.5); s.stop(t0 + dur + 0.05);
   }
 
+  const SE_TRIM_DB = { drop: 0, land: -6, safe: 0.5, edge: 0, combo: 3.5, fever: 4.4, sigh: 5.5, shake: 2, warn: 1, fall: -3, collapse: -2.5, gameover: 0, retry: 1, rotate: 6, mission: 2, record: 1, button: 6 };
   const N = (n) => 440 * Math.pow(2, (n - 69) / 12); // MIDI→Hz
 
   const synth = {
@@ -199,7 +200,7 @@
       const s = noise(); const f = state.ctx.createBiquadFilter(); const g = state.ctx.createGain();
       f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(260, t + 1.4);
       g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
-      s.connect(f); f.connect(g); g.connect(state.seBus); s.start(t); s.stop(t + 1.6);
+      s.connect(f); f.connect(g); g.connect(state.curBus || state.seBus); s.start(t); s.stop(t + 1.6);
     },
     shake() {
       const t = state.ctx.currentTime;
@@ -300,7 +301,14 @@
 
     _synth(key, p) {
       if (!state.ctx || !synth[key]) return;
-      try { synth[key](p || 1); } catch (e) { /* 無音で続行 */ }
+      try {
+        // 効果音ごとの音量差を補正（実測のRMSを約 -29dB にそろえたトリム値）
+        const g = state.ctx.createGain();
+        g.gain.value = Math.pow(10, (SE_TRIM_DB[key] || 0) / 20);
+        g.connect(state.seBus);
+        state.curBus = g;
+        try { synth[key](p || 1); } finally { state.curBus = null; }
+      } catch (e) { /* 無音で続行 */ }
     },
 
     /** mode: 'title' | 'normal' | 'climax' | null(停止) */

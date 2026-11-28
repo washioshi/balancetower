@@ -12,30 +12,10 @@
 window.AUDIO_CONFIG = {
   bgmDir: './assets/bgm/',
   seDir: './assets/se/',
-  bgm: {
-    normal: 'bgm_normal_v2.mp3',   // 通常時
-    climax: 'bgm_climax_v2.mp3',   // 高所・フィーバー時
-    title: 'bgm_title_v2.mp3',     // タイトル（無ければ normal を使用）
-  },
-  se: {
-    drop: 'se_drop_v3.wav',         // 物体を落とした
-    land: 'se_land_v3.wav',         // 着地
-    safe: 'se_safe_v3.wav',         // ギリセーフ！
-    edge: 'se_edge_v3.wav',         // 攻め置き成功
-    combo: 'se_combo_v3.wav',       // コンボ加算
-    fever: 'se_fever_v3.wav',       // フィーバー突入
-    sigh: 'se_sigh_v3.wav',         // 謎のため息（横風）
-    shake: 'se_shake_v3.wav',       // スマホのバイブ・机ガタッ
-    warn: 'se_warn_v3.wav',         // イベント予兆
-    fall: 'se_fall_v3.wav',         // 1個落ちた
-    collapse: 'se_collapse_v3.wav', // 崩壊
-    gameover: 'se_gameover_v3.wav', // ゲームオーバー
-    retry: 'se_retry_v3.wav',       // リトライ
-    rotate: 'se_rotate_v3.wav',     // 回転
-    mission: 'se_mission_v3.wav',   // ミッション達成
-    record: 'se_record_v3.wav',     // 自己ベスト更新
-    button: 'se_button_v3.wav',     // UIボタン
-  },
+  // 音声ファイルは使わず、内蔵のサウンド（Web Audio）で鳴らす（軽量・ラグなし）。
+  // ファイルを使いたい場合は bgm / se に { 種類: 'ファイル名' } を追加する（例: se: { drop: 'se_drop.mp3' }）
+  bgm: {},
+  se: {},
   defaultVolume: { master: 0.8, bgm: 0.5, se: 0.9 },
   poolSize: 4,               // 同じSEを同時に鳴らせる数
 };
