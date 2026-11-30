@@ -58,13 +58,21 @@
 
 ## 記録の保存
 
-ハイスコア・称号・統計はこのブラウザの中（localStorage）だけに保存されます。サーバーには何も送りません。
+ハイスコア・称号・統計はこのブラウザの中（localStorage）だけに保存されます（CrazyGames 上では CrazyGames のアカウント側）。サーバーには何も送りません。
 共有ボタンは、結果画像を端末に保存（または端末の共有メニューを開く）／Xの投稿画面を開くだけです。
+
+## 英語対応・CrazyGames 対応
+
+- ブラウザ（CrazyGames 上では SDK）の言語が日本語なら日本語、それ以外は英語で表示します。`?lang=ja` / `?lang=en` で切り替えて確認できます。
+- `js/platform.js` が CrazyGames SDK v3 を読み込みます。CrazyGames 以外（GitHub Pages・ローカル）では SDK は使われず、今までどおり動きます。
+- CrazyGames 上では：プレイ開始/中断を SDK に通知、記録を Data モジュールに保存、CrazyGames のミュート設定に従う、ゲームオーバー後の「もう1回」「タイトル」で広告（midgame）、「Xにポスト」ボタンは非表示。
+- アップロード用の一式は `_crazygames/` に置いています（Git には含めません）。
 
 ## ファイルの構成
 
 ```
 index.html          画面の骨組み
+js/platform.js      言語の判定・CrazyGames SDK・保存先の切り替え（最初に読み込む）
 style.css           見た目
 js/config.js        設定（音声ファイル名・難易度）
 js/audio.js         音（ファイル優先、無ければ内蔵サウンド）

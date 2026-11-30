@@ -3,6 +3,22 @@
  *  ここだけ書き換えれば、音声ファイル名や難易度を調整できます。
  * ========================================================= */
 
+/* platform.js を通さずに読み込まれた場合（tests/sim.html など）の予備 */
+if (!window.L) {
+  window.LANG = window.LANG || (/^ja/i.test(navigator.language || '') ? 'ja' : 'en');
+  window.L = (ja, en) => (window.LANG === 'ja' ? ja : en);
+}
+if (!window.Platform) {
+  window.Platform = {
+    store: {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    },
+    onCrazyGames: false, sdkMuted: false,
+    gameplay() {}, happytime() {}, onMuteSetting() {}, midgameAd(done) { done(); },
+  };
+}
+
 /* ---------- 音声設定 ----------
  * BGM: 魔王魂 などのフリー素材を ./assets/bgm/ に置く
  * SE : 効果音ラボ などのフリー素材を ./assets/se/  に置く

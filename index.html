@@ -24,18 +24,18 @@
 <div id="app">
   <aside id="side" aria-hidden="true">
     <div class="side-card">
-      <h3>操作（PC）</h3>
+      <h3 data-en="Controls (PC)">操作（PC）</h3>
       <dl>
-        <dt>マウス / ← →</dt><dd>位置を決める（Shiftで微調整）</dd>
-        <dt>クリック / Space / ↓</dt><dd>落とす</dd>
-        <dt>右クリック / ホイール / Q E ↑</dt><dd>90°回転</dd>
-        <dt>P / Esc</dt><dd>ポーズ</dd>
-        <dt>M</dt><dd>音のON/OFF</dd>
-        <dt>R / Enter</dt><dd>リザルトからすぐリトライ</dd>
+        <dt data-en="Mouse / ← →">マウス / ← →</dt><dd data-en="Move (hold Shift for fine control)">位置を決める（Shiftで微調整）</dd>
+        <dt data-en="Click / Space / ↓">クリック / Space / ↓</dt><dd data-en="Drop">落とす</dd>
+        <dt data-en="Right-click / Wheel / Q E ↑">右クリック / ホイール / Q E ↑</dt><dd data-en="Rotate 90°">90°回転</dd>
+        <dt>P / Esc</dt><dd data-en="Pause">ポーズ</dd>
+        <dt>M</dt><dd data-en="Sound on/off">音のON/OFF</dd>
+        <dt>R / Enter</dt><dd data-en="Quick retry from results">リザルトからすぐリトライ</dd>
       </dl>
     </div>
     <div class="side-card" id="side-next">
-      <h3>次のクソ物体のコツ</h3>
+      <h3 data-en="Tip for the next junk">次のクソ物体のコツ</h3>
       <p id="side-tip">—</p>
     </div>
   </aside>
@@ -46,7 +46,7 @@
     <!-- ===== HUD ===== -->
     <div id="hud" class="hidden">
       <div class="hb hb-height">
-        <div class="lbl">高さ</div>
+        <div class="lbl" data-en="HEIGHT">高さ</div>
         <div class="big"><span id="h-val">0.00</span><small>m</small></div>
         <div class="best" id="h-best">BEST 0.00m</div>
       </div>
@@ -56,21 +56,21 @@
         <div class="mult" id="mult">×1.0</div>
       </div>
       <div class="hb hb-next">
-        <div class="lbl">つぎのゴミ</div>
+        <div class="lbl" data-en="NEXT">つぎのゴミ</div>
         <canvas id="next-cv" width="200" height="140"></canvas>
         <div class="next-name" id="next-name">—</div>
       </div>
       <div class="hud-row">
-        <div id="lives" aria-label="のこりメンタル"></div>
+        <div id="lives" aria-label="のこりメンタル" data-en-label="Lives left"></div>
         <div id="combo" class="combo"></div>
       </div>
       <div id="fever" class="fever"><div id="fever-fill"></div><span>FEVER</span></div>
       <ul id="missions"></ul>
       <div class="hud-btns">
-        <button id="btn-pause" class="ibtn" aria-label="ポーズ"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
-        <button id="btn-mute" class="ibtn" aria-label="音のON/OFF"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 8.5c1.5 1.8 1.5 5.2 0 7M18.5 6c3 3.3 3 8.7 0 12" fill="none" stroke-width="2.2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+        <button id="btn-pause" class="ibtn" aria-label="ポーズ" data-en-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+        <button id="btn-mute" class="ibtn" aria-label="音のON/OFF" data-en-label="Sound on/off"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 8.5c1.5 1.8 1.5 5.2 0 7M18.5 6c3 3.3 3 8.7 0 12" fill="none" stroke-width="2.2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       </div>
-      <button id="btn-rotate" aria-label="回転"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke-width="3" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15z"/></svg><span>回転</span></button>
+      <button id="btn-rotate" aria-label="回転" data-en-label="Rotate"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke-width="3" stroke-linecap="round"/><path d="M20.5 3.5v5.5H15z"/></svg><span data-en="ROTATE">回転</span></button>
       <div id="hint" class="hint"></div>
       <div id="tip" class="tip"></div>
       <div class="hgauge" aria-hidden="true"><div class="hgauge-fill" id="hg-fill"></div><div class="hgauge-best" id="hg-best"></div></div>
@@ -85,20 +85,20 @@
     <section id="scr-title" class="screen show">
       <div class="title-wrap">
         <div class="logo">
-          <span class="logo-sub">物理演算クソバランスゲーム</span>
-          <div class="sticker"><b>ギリセーフ!</b></div>
-          <h1><span><i class="c-red">限</i><i class="c-orange">界</i></span><span><i class="c-yellow">バ</i><i class="c-green">ラ</i><i class="c-teal">ン</i><i class="c-blue">ス</i></span><span><i class="c-orange">タ</i><i class="c-red">ワ</i><i class="c-yellow">ー</i><i class="c-green">!</i></span></h1>
+          <span class="logo-sub" data-en="A physics stacking game of terrible balance">物理演算クソバランスゲーム</span>
+          <div class="sticker"><b data-en="Close call!">ギリセーフ!</b></div>
+          <h1 data-en="<span><i class=&quot;c-red&quot;>BARELY</i></span><span><i class=&quot;c-yellow&quot;>BALANCED</i></span><span><i class=&quot;c-green&quot;>TOWER!</i></span>"><span><i class="c-red">限</i><i class="c-orange">界</i></span><span><i class="c-yellow">バ</i><i class="c-green">ラ</i><i class="c-teal">ン</i><i class="c-blue">ス</i></span><span><i class="c-orange">タ</i><i class="c-red">ワ</i><i class="c-yellow">ー</i><i class="c-green">!</i></span></h1>
         </div>
-        <p class="catch">どう考えても積み上がらない<br>クソ物体を、積め。</p>
-        <button id="btn-start" class="btn btn-primary big"><span class="coin"></span>スタート</button>
+        <p class="catch" data-en="This junk was never meant to be stacked.<br>Stack it anyway.">どう考えても積み上がらない<br>クソ物体を、積め。</p>
+        <button id="btn-start" class="btn btn-primary big"><span class="coin"></span><span data-en="START">スタート</span></button>
         <ol class="howto">
-          <li><b>1</b>ドラッグで位置を決める</li>
-          <li><b>2</b>指をはなして落とす</li>
-          <li><b>3</b>端に攻めるほど高得点</li>
+          <li><b>1</b><span data-en="Drag to aim">ドラッグで位置を決める</span></li>
+          <li><b>2</b><span data-en="Release to drop">指をはなして落とす</span></li>
+          <li><b>3</b><span data-en="Closer to the edge = more points">端に攻めるほど高得点</span></li>
         </ol>
         <div class="row">
-          <button id="btn-catalog" class="btn">クソ物体カタログ</button>
-          <button id="btn-records" class="btn">記録・称号</button>
+          <button id="btn-catalog" class="btn" data-en="Junk Catalog">クソ物体カタログ</button>
+          <button id="btn-records" class="btn" data-en="Records &amp; Titles">記録・称号</button>
         </div>
         <div class="title-best" id="title-best"></div>
       </div>
@@ -107,16 +107,16 @@
     <!-- ===== ポーズ ===== -->
     <section id="scr-pause" class="screen">
       <div class="panel">
-        <h2>ポーズ中</h2>
-        <button id="btn-resume" class="btn btn-primary big">つづける</button>
-        <button id="btn-restart" class="btn">最初からやり直す</button>
+        <h2 data-en="Paused">ポーズ中</h2>
+        <button id="btn-resume" class="btn btn-primary big" data-en="Resume">つづける</button>
+        <button id="btn-restart" class="btn" data-en="Restart">最初からやり直す</button>
         <div class="vol">
-          <label>BGM <input type="range" id="vol-bgm" min="0" max="1" step="0.05"></label>
-          <label>効果音 <input type="range" id="vol-se" min="0" max="1" step="0.05"></label>
+          <label><span data-en="Music">BGM</span> <input type="range" id="vol-bgm" min="0" max="1" step="0.05"></label>
+          <label><span data-en="Sound FX">効果音</span> <input type="range" id="vol-se" min="0" max="1" step="0.05"></label>
           <button id="btn-mute2" class="btn small">音：ON</button>
         </div>
         <ul id="pause-missions" class="plist"></ul>
-        <button id="btn-quit" class="btn small ghost">タイトルへ</button>
+        <button id="btn-quit" class="btn small ghost" data-en="Back to title">タイトルへ</button>
       </div>
     </section>
 
@@ -125,11 +125,11 @@
       <div class="result-wrap">
         <canvas id="card" width="1080" height="1350"></canvas>
         <div id="result-news" class="news"></div>
-        <button id="btn-retry" class="btn btn-primary big"><span class="coin"></span>もう1回!<small>（R / Enter）</small></button>
+        <button id="btn-retry" class="btn btn-primary big"><span class="coin"></span><span data-en="Again!">もう1回!</span><small>（R / Enter）</small></button>
         <div class="row">
-          <button id="btn-share" class="btn">画像で共有</button>
-          <button id="btn-post" class="btn">Xにポスト</button>
-          <button id="btn-totitle" class="btn ghost">タイトル</button>
+          <button id="btn-share" class="btn" data-en="Save image">画像で共有</button>
+          <button id="btn-post" class="btn" data-en="Post on X">Xにポスト</button>
+          <button id="btn-totitle" class="btn ghost" data-en="Title">タイトル</button>
         </div>
       </div>
     </section>
@@ -137,32 +137,24 @@
     <!-- ===== カタログ ===== -->
     <section id="scr-catalog" class="screen">
       <div class="panel wide">
-        <h2>クソ物体カタログ</h2>
+        <h2 data-en="Junk Catalog">クソ物体カタログ</h2>
         <div id="catalog" class="catalog"></div>
-        <button class="btn btn-back">もどる</button>
+        <button class="btn btn-back" data-en="Back">もどる</button>
       </div>
     </section>
 
     <!-- ===== 記録 ===== -->
     <section id="scr-records" class="screen">
       <div class="panel wide">
-        <h2>記録・称号</h2>
+        <h2 data-en="Records &amp; Titles">記録・称号</h2>
         <div id="records"></div>
-        <button class="btn btn-back">もどる</button>
+        <button class="btn btn-back" data-en="Back">もどる</button>
       </div>
     </section>
   </div>
 </div>
 
-<script src="js/lib/matter.min.js"></script>
-<script src="js/config.js?v=5"></script>
-<script src="js/audio.js?v=8"></script>
-<script src="js/objects.js"></script>
-<script src="js/save.js"></script>
-<script src="js/game.js"></script>
-<script src="js/render.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/bot.js"></script>
-<script src="js/main.js"></script>
+<!-- 言語・CrazyGames SDK を準備してから、ゲーム本体を順に読み込む -->
+<script src="js/platform.js"></script>
 </body>
 </html>

@@ -24,27 +24,27 @@
   const lerp = (a, b, k) => a + (b - a) * k;
 
   const CAUSES = {
-    sigh: '謎のため息に吹き飛ばされた',
-    tilt: '机の傾きに耐えられなかった',
-    phone: 'スマホに着信があった',
-    cat: '猫が寝返りを打った',
-    senpai: 'トゲトゲがキレて跳ねた',
-    bounce: '跳ねる物に弾かれた',
-    spring: 'ばねにビヨーンと飛ばされた',
-    cactus: 'サボテンにチクッとされた',
-    roll: 'ころころ転がっていった',
-    greedy: '欲張って端に置いた',
-    tofu: '豆腐がスルッと滑った',
-    pudding: 'プリンがぷるんと滑った',
-    miss: '足場のない所に落とした',
-    heavy: '重さに耐えきれず崩れた',
-    idle: '放置したら勝手に落ちた',
+    sigh: L('謎のため息に吹き飛ばされた', "Blown away by a mysterious sigh"),
+    tilt: L('机の傾きに耐えられなかった', "Could not handle the tilting desk"),
+    phone: L('スマホに着信があった', "The phone got a call"),
+    cat: L('猫が寝返りを打った', "The cat rolled over in its sleep"),
+    senpai: L('トゲトゲがキレて跳ねた', "The spiky guy got mad and jumped"),
+    bounce: L('跳ねる物に弾かれた', "Knocked off by something bouncy"),
+    spring: L('ばねにビヨーンと飛ばされた', "Launched by the spring. Boing!"),
+    cactus: L('サボテンにチクッとされた', "Poked by the cactus"),
+    roll: L('ころころ転がっていった', "It just rolled away"),
+    greedy: L('欲張って端に置いた', "Got greedy and placed it on the edge"),
+    tofu: L('豆腐がスルッと滑った', "The tofu slipped right off"),
+    pudding: L('プリンがぷるんと滑った', "The pudding wobbled and slid"),
+    miss: L('足場のない所に落とした', "Dropped it where there was nothing to land on"),
+    heavy: L('重さに耐えきれず崩れた', "Collapsed under its own weight"),
+    idle: L('放置したら勝手に落ちた', "Waited too long and it dropped by itself"),
   };
 
   const EVENTS = {
-    sigh: { name: '謎のため息', sub: '横風が来る！重心を低く！', warn: 2.0, dur: 2.8 },
-    tilt: { name: '机がナナメってる気が…', sub: '傾く方向の逆に寄せろ！', warn: 2.0, dur: 4.5 },
-    focus: { name: '集中タイム', sub: '時間がゆっくり＆得点1.5倍！', warn: 1.2, dur: 6.0 },
+    sigh: { name: L('謎のため息', "Mysterious Sigh"), sub: L('横風が来る！重心を低く！', "Side wind incoming! Keep it low!"), warn: 2.0, dur: 2.8 },
+    tilt: { name: L('机がナナメってる気が…', "Is the desk... tilting?"), sub: L('傾く方向の逆に寄せろ！', "Lean against the tilt!"), warn: 2.0, dur: 4.5 },
+    focus: { name: L('集中タイム', "Focus Time"), sub: L('時間がゆっくり＆得点1.5倍！', "Slow motion & 1.5x points!"), warn: 1.2, dur: 6.0 },
   };
 
   class Game {
@@ -277,7 +277,7 @@
             fx.rollT = 8 + this.rng() * 6;
             this.incident('cat');
             this.emit('sfx', { key: 'shake', pitch: 0.7 });
-            this.addFloater(b.position.x, b.bounds.min.y - 24, 'ゴロン', '#fff2b8', 20);
+            this.addFloater(b.position.x, b.bounds.min.y - 24, L('ゴロン', "Roll"), '#fff2b8', 20);
           }
         } else if (p.type === 'phone') {
           fx.ringT -= dt;
@@ -300,7 +300,7 @@
             M.Body.setAngularVelocity(b, b.angularVelocity + dir * 0.05 * k);
             fx.madT = 10 + this.rng() * 6;
             this.incident('senpai');
-            this.addFloater(b.position.x, b.bounds.min.y - 24, 'ムカッ！', '#ffb3a8', 22);
+            this.addFloater(b.position.x, b.bounds.min.y - 24, L('ムカッ！', "Grr!"), '#ffb3a8', 22);
             this.emit('sfx', { key: 'land', pitch: 1.4 });
           }
         }
@@ -379,7 +379,7 @@
           if (vrel < -2.2) {
             this.pendingBounce.push({ b: mover, nx, ny, v: -vrel * bounce });
             const src = other.plugin && other.plugin.type;
-            if (src === 'spring') { this.incident('spring'); this.addFloater(other.position.x, other.bounds.min.y - 20, 'ビヨーン', '#ffe14d', 22); }
+            if (src === 'spring') { this.incident('spring'); this.addFloater(other.position.x, other.bounds.min.y - 20, L('ビヨーン', "Boing"), '#ffe14d', 22); }
             else this.incident('bounce');
           }
         }
@@ -389,17 +389,17 @@
           const cac = spikeA ? a : b, other = cac === a ? b : a;
           if (!(cac.plugin.fx.cool > 0)) {
             cac.plugin.fx.cool = 0.6;
-            const dx = other.position.x - cac.position.x, dy = other.position.y - cac.position.y, L = Math.hypot(dx, dy) || 1;
-            this.pendingBounce.push({ b: other, nx: dx / L, ny: dy / L, v: 1.6 });
+            const dx = other.position.x - cac.position.x, dy = other.position.y - cac.position.y, dist = Math.hypot(dx, dy) || 1;
+            this.pendingBounce.push({ b: other, nx: dx / dist, ny: dy / dist, v: 1.6 });
             this.incident('cactus');
-            this.addFloater(other.position.x, other.bounds.min.y - 16, 'チクッ', '#7ee081', 20);
+            this.addFloater(other.position.x, other.bounds.min.y - 16, L('チクッ', "Poke"), '#7ee081', 20);
           }
         }
         // アヒルの「ピッ」・お皿の「ガシャン」（見た目と音だけ）
         [[a, pa], [b, pb]].forEach(([x, p]) => {
           if (!p || !p.fx || p.fx.cool > 0) return;
-          if (p.type === 'duck' && rel > 2) { p.fx.cool = 0.4; this.addFloater(x.position.x, x.bounds.min.y - 12, 'ピッ', '#ffe14d', 18); this.emit('sfx', { key: 'rotate', pitch: 1.8 }); }
-          if (p.type === 'plates' && rel > 6) { p.fx.cool = 0.8; this.addFloater(x.position.x, x.bounds.min.y - 12, 'ガシャン', '#bfe3f2', 20); this.emit('sfx', { key: 'shake', pitch: 1.6 }); }
+          if (p.type === 'duck' && rel > 2) { p.fx.cool = 0.4; this.addFloater(x.position.x, x.bounds.min.y - 12, L('ピッ', "Squeak"), '#ffe14d', 18); this.emit('sfx', { key: 'rotate', pitch: 1.8 }); }
+          if (p.type === 'plates' && rel > 6) { p.fx.cool = 0.8; this.addFloater(x.position.x, x.bounds.min.y - 12, L('ガシャン', "Clang"), '#bfe3f2', 20); this.emit('sfx', { key: 'shake', pitch: 1.6 }); }
         });
         [[a, b], [b, a]].forEach(([s, o]) => {
           const ps = s.plugin;
@@ -522,7 +522,7 @@
           this.takeSnapshot();
           if (!this.zoneShown && this.bestHeight >= 0.6 && this.maxHeight > this.bestHeight) {
             this.zoneShown = true;
-            this.emit('banner', { text: '限界突破！', sub: '自己ベスト更新中：ここから得点1.5倍', kind: 'record' });
+            this.emit('banner', { text: L('限界突破！', "Beyond the Limit!"), sub: L('自己ベスト更新中：ここから得点1.5倍', "New personal best zone: 1.5x points"), kind: 'record' });
             this.emit('sfx', { key: 'record' });
           }
           this.checkMissions();
@@ -601,8 +601,8 @@
       this.lastPlacedType = p.type;
 
       let edgeMul = 1, label = null, gauge = 1;
-      if (hang >= 0.56) { edgeMul = 3; label = '限界攻め！'; gauge += 2; this.edge++; }
-      else if (hang >= 0.36) { edgeMul = 1.8; label = '攻め置き'; gauge += 1; this.edge++; }
+      if (hang >= 0.56) { edgeMul = 3; label = L('限界攻め！', "Edge Master!"); gauge += 2; this.edge++; }
+      else if (hang >= 0.36) { edgeMul = 1.8; label = L('攻め置き', "Edgy!"); gauge += 1; this.edge++; }
       if (label) this.incident('greedy');
       const mult = this.multiplier();
       const focusMul = ev.focus ? 1.5 : 1;
@@ -637,7 +637,7 @@
         this.feverCount++;
         this.emit('fever', true);
         this.emit('sfx', { key: 'fever' });
-        this.emit('cutin', { kind: 'fever', text: 'フィーバー!!', sub: '得点2倍' });
+        this.emit('cutin', { kind: 'fever', text: L('フィーバー!!', "FEVER!!"), sub: L('得点2倍', "2x points") });
         this.checkMissions();
       }
     }
@@ -677,7 +677,7 @@
         if (d > 1.2 && this.slowmoCd <= 0) {
           this.slowmoT = 0.5; this.slowmoCd = 2.5;
           const tb = this.bodies.filter((x) => !x.plugin.fallen).sort((p, q) => p.bounds.min.y - q.bounds.min.y)[0];
-          if (tb) this.addFloater(tb.position.x, tb.bounds.min.y - 30, 'ヒヤッ…', '#9fd8ff', 26);
+          if (tb) this.addFloater(tb.position.x, tb.bounds.min.y - 30, L('ヒヤッ…', "Yikes..."), '#9fd8ff', 26);
           this.emit('hiyari', d);
         }
         if (d < 0.3) ep.calm += dt; else ep.calm = 0;
@@ -695,15 +695,15 @@
       const mult = this.multiplier();
       let bonus = Math.round((150 + Math.min(peak, 3) * 120) * mult);
       const big = peak >= 1.6;
-      let text = big ? '超ギリセーフ!!!' : 'ギリセーフ!!';
+      let text = big ? L('超ギリセーフ!!!', "SUPER CLOSE CALL!!!") : L('ギリセーフ!!', "Close Call!!");
       let sub = '+' + bonus;
       let gauge = 2;
       if (recovered) {
         const rb = Math.round(400 * mult);
         bonus += rb;
         this.recover++;
-        text = '神リカバリー!!';
-        sub = '立て直しボーナス +' + bonus;
+        text = L('神リカバリー!!', "Godlike Recovery!!");
+        sub = L('立て直しボーナス +', "Recovery bonus +") + bonus;
         gauge += 3;
       }
       this.score += bonus;
@@ -753,7 +753,7 @@
       this.camShake = Math.max(this.camShake, 6);
       if (this.lives <= 0) { this.gameOver(); return; }
       const sx = clamp(b.position.x, 60, W - 60);
-      this.addFloater(sx, Math.min(b.position.y, this.camY + G.H - 160), 'あーっ！', '#ff6b5e', 30);
+      this.addFloater(sx, Math.min(b.position.y, this.camY + G.H - 160), L('あーっ！', "Nooo!"), '#ff6b5e', 30);
       this.emit('fall', { type: p.type, cause, text: CAUSES[cause], lives: this.lives });
     }
 

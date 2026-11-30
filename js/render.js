@@ -225,7 +225,7 @@
         ctx.fillStyle = '#e8453c'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.roundRect(W - 150, y - 28, 142, 24, 12); ctx.fill(); ctx.stroke();
         ctx.font = `900 14px ${FONT}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('自己ベスト ' + g.bestHeight.toFixed(2) + 'm', W - 79, y - 15);
+        ctx.fillText(L('自己ベスト ', "BEST ") + g.bestHeight.toFixed(2) + 'm', W - 79, y - 15);
       }
     }
     ctx.restore();
@@ -257,7 +257,7 @@
         });
         ctx.restore();
       } else {
-        outlinedText(ctx, '足場なし！', h.x, hy + halfH + 40, 20, '#ff6b5e');
+        outlinedText(ctx, L('足場なし！', "No footing!"), h.x, hy + halfH + 40, 20, '#ff6b5e');
       }
       ctx.restore();
     }
@@ -288,7 +288,7 @@
     O.drawRenderable(ctx, r, h.x, hy, h.angle, t, { glow: '#ffffff' });
     // 放置カウントダウン
     const left = G.IDLE_LIMIT - g.idleT;
-    if (left < 4) outlinedText(ctx, 'はよ置け ' + Math.ceil(left), h.x, clawY - 40, 22, '#ffe14d');
+    if (left < 4) outlinedText(ctx, L('はよ置け ', "Drop it! ") + Math.ceil(left), h.x, clawY - 40, 22, '#ffe14d');
   }
 
   function drawFx(ctx, g) {
@@ -355,7 +355,7 @@
       });
       ctx.globalAlpha = 1;
       ctx.font = `900 13px ${FONT}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = INK;
-      ctx.fillText('重心', x0 - 12, y + 1);
+      ctx.fillText(L('重心', "CoG"), x0 - 12, y + 1);
       if (m > 0) {
         const cx = clamp(mx / m, x0 - 10, x1 + 10);
         ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3;

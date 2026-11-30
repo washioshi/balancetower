@@ -15,6 +15,7 @@
     seBus: null,
     bgmBus: null,
     muted: false,
+    forceMute: {},     // 'sdk'（CrazyGamesのミュート設定）/ 'ad'（広告中）
     vol: Object.assign({}, C.defaultVolume),
     se: {},            // key -> {status, pool:[Audio], idx}
     bgm: {},           // key -> {status, el}
@@ -26,12 +27,14 @@
   };
 
   try {
-    const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    const saved = JSON.parse(Platform.store.get(LS_KEY) || 'null');
     if (saved) { state.muted = !!saved.muted; Object.assign(state.vol, saved.vol || {}); }
   } catch (e) { /* 保存データ破損時は無視 */ }
 
+  const silent = () => state.muted || Object.keys(state.forceMute).some((k) => state.forceMute[k]);
+
   function save() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify({ muted: state.muted, vol: state.vol })); } catch (e) {}
+    Platform.store.set(LS_KEY, JSON.stringify({ muted: state.muted, vol: state.vol }));
   }
 
   /* ---------- ファイル読み込み ---------- */
@@ -127,7 +130,7 @@
   }
 
   function applyVolumes() {
-    const m = state.muted ? 0 : state.vol.master;
+    const m = silent() ? 0 : state.vol.master;
     if (state.master) {
       state.master.gain.value = m;
       state.seBus.gain.value = state.vol.se;
@@ -278,7 +281,7 @@
 
     play(key, opt) {
       opt = opt || {};
-      if (state.muted || !state.unlocked) return;
+      if (silent() || !state.unlocked) return;
       const e = state.se[key];
       const pitch = opt.pitch || 1;
       if (e && e.buf && state.ctx) {
@@ -337,7 +340,7 @@
         if (want === 'title' && k === 'normal' && (!state.bgm.title || state.bgm.title.status !== 'ok')) target = 1;
         if (target > 0) usedFile = true;
         b.cur += (target - b.cur) * Math.min(1, dt * 2.5);
-        const v = state.muted ? 0 : b.cur * state.vol.master * state.vol.bgm;
+        const v = silent() ? 0 : b.cur * state.vol.master * state.vol.bgm;
         setVol(b.el, Math.max(0, Math.min(1, v)));
         if (b.cur > 0.01 && b.el.paused) b.el.play().catch(() => { b.status = 'missing'; });
         if (b.cur <= 0.01 && !b.el.paused) b.el.pause();
@@ -352,12 +355,14 @@
         const loading = performance.now() - state.unlockAt < 3000 &&
           Object.values(state.bgm).some((b) => b.status === 'loading');
         const needSynth = want && !usedFile && !loading;
-        if (needSynth && !state.muted) state.synthBgm.start(); else state.synthBgm.stop();
+        if (needSynth && !silent()) state.synthBgm.start(); else state.synthBgm.stop();
       }
     },
 
     toggleMute() { state.muted = !state.muted; applyVolumes(); save(); return state.muted; },
-    isMuted() { return state.muted; },
+    isMuted() { return state.muted || !!state.forceMute.sdk; },
+    /** 外部からの強制ミュート（CrazyGames 設定・広告中）。ゲーム内のON/OFFより優先 */
+    setForceMute(reason, on) { state.forceMute[reason] = !!on; applyVolumes(); },
     setVolume(kind, v) { state.vol[kind] = v; applyVolumes(); save(); },
     getVolume(kind) { return state.vol[kind]; },
   };

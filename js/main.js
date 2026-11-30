@@ -36,10 +36,14 @@
 
   /* ---------- 音 ---------- */
   game.on('sfx', (s) => Sound.play(s.key, s));
+  // CrazyGames の「ミュート」設定はゲーム内の音ON/OFFより優先
+  Sound.setForceMute('sdk', Platform.sdkMuted);
+  Platform.onMuteSetting((m) => { Sound.setForceMute('sdk', m); updateMuteUi(); });
+  if (Platform.onCrazyGames) $('btn-post').style.display = 'none'; // 外部サイトへのリンクは出さない
   function updateMuteUi() {
     const m = Sound.isMuted();
     $('btn-mute').classList.toggle('muted', m);
-    $('btn-mute2').textContent = m ? '音：OFF' : '音：ON';
+    $('btn-mute2').textContent = m ? L('音：OFF', "Sound: OFF") : L('音：ON', "Sound: ON");
   }
   updateMuteUi();
   $('vol-bgm').value = Sound.getVolume('bgm');
@@ -61,6 +65,7 @@
   }
 
   function startRun() {
+    if (adShowing) return;
     Sound.unlock();
     Sound.play('retry');
     game.demo = false;
@@ -69,36 +74,53 @@
     game.start(params.has('seed') ? +params.get('seed') : null, { bestHeight: Save.get().bestHeight });
     UI.startRun();
     mode = 'play';
+    Platform.gameplay(true);
     Sound.setBgm('normal');
   }
 
+  /* ---------- 広告（ゲームオーバー後の区切りでだけ。無い・ブロックされても必ず先へ進む） ---------- */
+  let adShowing = false;
+  function afterBreak(next) {
+    if (mode !== 'result' || adShowing) { next(); return; }
+    adShowing = true;
+    Platform.midgameAd(() => { adShowing = false; next(); }, {
+      pause: (on) => Sound.setForceMute('ad', on),
+    });
+  }
+  const retry = () => afterBreak(startRun);
+
   function toTitle() {
+    if (adShowing) return;
+    Platform.gameplay(false);
     mode = 'title';
     $('hud').classList.add('hidden');
     UI.show('scr-title');
     const s = Save.get();
-    $('title-best').textContent = s.plays ? `自己ベスト ${s.bestHeight.toFixed(2)}m ／ ハイスコア ${s.bestScore.toLocaleString()}` : '';
+    $('title-best').textContent = s.plays ? L(`自己ベスト ${s.bestHeight.toFixed(2)}m ／ ハイスコア ${s.bestScore.toLocaleString()}`, `Best ${s.bestHeight.toFixed(2)}m / High score ${s.bestScore.toLocaleString()}`) : '';
     Sound.setBgm('title');
     startDemo();
   }
 
   game.on('result', (res) => {
+    Platform.gameplay(false);
     const meta = Save.commitRun(res);
+    if (meta.newBestHeight) Platform.happytime();
     meta.title = meta.title.name;
     meta.rank = UI.rankOf(res.score);
     meta.comment = UI.heightComment(res.height);
     game.bestHeight = Save.get().bestHeight;
     mode = 'result';
     UI.showResult(res, meta);
-    meta.freshTitles.forEach((t, i) => setTimeout(() => UI.toast(`<b>称号ゲット</b>「${t.name}」`, 'title'), 400 + i * 500));
+    meta.freshTitles.forEach((t, i) => setTimeout(() => UI.toast(L(`<b>称号ゲット</b>「${t.name}」`, `<b>New title</b> "${t.name}"`), 'title'), 400 + i * 500));
   });
   game.on('fever', (on) => Sound.setBgm(on ? 'climax' : 'normal'));
 
   function pause(on) {
     if (mode !== 'play') return;
     if (game.pause(on)) {
+      Platform.gameplay(!on);
       if (on) {
-        $('pause-missions').innerHTML = game.missions.map((m) => `<li class="${m.done ? 'done' : ''}">${m.done ? '[済] ' : ''}${m.def.text}（+${m.def.reward}）</li>`).join('');
+        $('pause-missions').innerHTML = game.missions.map((m) => `<li class="${m.done ? 'done' : ''}">${m.done ? L('[済] ', '[Done] ') : ''}${m.def.text} (+${m.def.reward})</li>`).join('');
         UI.show('scr-pause');
       } else UI.hideScreens();
     }
@@ -106,12 +128,12 @@
 
   const click = (id, fn) => $(id).addEventListener('click', (e) => { Sound.unlock(); Sound.play('button'); fn(e); });
   click('btn-start', startRun);
-  click('btn-retry', startRun);
+  click('btn-retry', retry);
   click('btn-restart', startRun);
   click('btn-resume', () => pause(false));
   click('btn-pause', () => pause(true));
   click('btn-quit', toTitle);
-  click('btn-totitle', toTitle);
+  click('btn-totitle', () => afterBreak(toTitle));
   click('btn-share', () => UI.shareImage());
   click('btn-post', () => UI.postX());
   click('btn-catalog', () => { UI.refreshCatalog(); UI.show('scr-catalog'); });
@@ -163,7 +185,7 @@
     Sound.unlock();
     if (k === 'm' || k === 'M') { toggleMute(); return; }
     if (mode === 'title' && (k === 'Enter' || k === ' ') && $('scr-title').classList.contains('show')) { startRun(); return; }
-    if (mode === 'result' && (k === 'r' || k === 'R' || k === 'Enter' || k === ' ')) { e.preventDefault(); startRun(); return; }
+    if (mode === 'result' && (k === 'r' || k === 'R' || k === 'Enter' || k === ' ')) { e.preventDefault(); retry(); return; }
     if (mode !== 'play') return;
     if (k === 'p' || k === 'P' || k === 'Escape') { pause(game.phase !== 'paused'); return; }
     if (game.phase === 'paused') return;

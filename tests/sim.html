@@ -8,6 +8,7 @@
   window.__errors = [];
   window.addEventListener('error', (e) => window.__errors.push(String(e.message) + ' @' + e.lineno));
 </script>
+<script>window.LANG = "ja"; // テストの期待値は日本語</script>
 <script src="../js/lib/matter.min.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/objects.js"></script>

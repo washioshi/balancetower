@@ -14,42 +14,42 @@
    * bounce: 跳ね返り（自前で付与）   absorb: 衝撃吸収   sticky: ベタつく   slick: ツルツル
    * jiggle: ぷるぷる揺れる見た目 */
   const DEFS = {
-    box: { name: '段ボール箱', short: '段ボール', pts: 10, stars: 1, flat: true, min: 0, w: 1.2,
-      feat: '素直で軽い。クソ物体界の良心。', tip: '迷ったら土台に。でも点は低い。' },
-    jisho: { name: '積み上がった本', short: '本', pts: 12, stars: 1, flat: true, min: 0, w: 0.5,
-      feat: '平たく重く、よく止まる救世主。一定間隔で必ず来る。', tip: 'グラついたタワーの上に乗せて重しにすると安定する。' },
-    tofu: { name: 'つるつる豆腐', short: '豆腐', pts: 20, stars: 2, flat: true, min: 0, w: 1.2, slick: true,
-      feat: '水平なら止まるが、少しでも傾いた面だとスルスル滑る。', tip: '水平な面の真ん中へ。上に乗せた物も滑らせるので注意。' },
-    phone: { name: 'ぶるぶるスマホ', short: 'スマホ', pts: 25, stars: 2, flat: true, min: 0, w: 1.1,
-      feat: '細長い。予告のあと着信してブルブル震える。', tip: '回転して寝かせて置け。「着信」予告が出たら揺れが収まるまで待て。' },
-    pudding: { name: 'ぷるぷるプリン', short: 'プリン', pts: 30, stars: 2, flat: false, min: 0, w: 1.1, absorb: true, jiggle: true,
-      feat: '上がせまく、ややツルツル。衝撃は吸収する。', tip: '跳ねる物のクッションに最適。逆さにすると上が広くなる。' },
-    cat: { name: 'お昼寝ねこ', short: 'ねこ', pts: 40, stars: 3, flat: true, min: 0, w: 1.1,
-      feat: '横長で重い。「ムニャ…」のあと寝返りを打つ。', tip: '重いので土台向き。上に重しを乗せると寝返りが弱まる。' },
-    pancake: { name: 'シロップパンケーキ', short: 'パンケーキ', pts: 15, stars: 1, flat: true, min: 0, w: 0.9, sticky: true,
-      feat: 'シロップでベタベタ。上に乗った物がくっついて滑らない。', tip: '豆腐や丸い物の受け皿に。ここぞという時の接着剤。' },
-    plates: { name: '重なったお皿', short: 'お皿', pts: 15, stars: 1, flat: true, min: 0, w: 0.9,
-      feat: '平たくて軽い。強くぶつけると「ガシャン」と揺れる。', tip: '低い位置からそっと乗せる土台役。上はややツルツル。' },
-    ufo: { name: 'カップ焼きそば（湯切り前）', short: '焼きそば', pts: 35, stars: 3, flat: false, min: 4, w: 1.0,
-      feat: '麺がはみ出た側に重心がかたよっている。', tip: '重い側（麺がはみ出た側）をタワーの内側に向けて置け。' },
-    duck: { name: 'ラバーダック', short: 'アヒル', pts: 25, stars: 2, flat: false, min: 4, w: 0.9, bounce: 0.45,
-      feat: '軽くてよく跳ねる。着地のたびに「ピッ」。', tip: '跳ねるので低い所かプリンの上へ。背中は意外と平ら。' },
-    jelly: { name: 'ぷよぷよゼリー', short: 'ゼリー', pts: 25, stars: 2, flat: true, min: 4, w: 0.9, absorb: true, jiggle: true,
-      feat: '衝撃を吸収してぷよんと揺れる。少しツルツル。', tip: '跳ねる物・重い物の受け止め役。端はすべりやすい。' },
-    croissant: { name: 'クロワッサン', short: 'クロワッサン', pts: 25, stars: 2, flat: false, min: 4, w: 0.9,
-      feat: '弓なりで両端が下がっている。乗せるとゆらゆら揺れる。', tip: '回転して山を下にすると、くぼみに物を置ける。' },
-    senpai: { name: '怒ったトゲトゲ', short: 'トゲトゲ', pts: 50, stars: 4, flat: false, min: 6, w: 1.0, bounce: 0.65,
-      feat: 'よく跳ねる。ときどき「ムカッ」として飛び跳ねる。', tip: 'プリンやゼリーの上なら跳ねない。怒りマークが出たら上に重しを。' },
-    bowling: { name: 'ボーリング玉', short: 'ボーリング玉', pts: 40, stars: 3, flat: false, round: true, min: 6, w: 0.7,
-      feat: '重くて丸い。平らな所でもコロコロ転がる。', tip: 'くぼみか、物と物の間に落とせ。乗ればかなり重しになる。' },
-    trophy: { name: 'トロフィー', short: 'トロフィー', pts: 45, stars: 3, flat: true, min: 6, w: 0.8,
-      feat: '上が広く重い頭でっかち。脚が細いのでグラつく。', tip: '真ん中に、まっすぐ。上は広いので積みやすい。' },
-    spring: { name: 'スプリングばね', short: 'ばね', pts: 35, stars: 3, flat: true, min: 6, w: 0.8, bounce: 0.85, jiggle: true,
-      feat: '上に落ちてきた物をビヨーンと跳ね返す。', tip: '上にはプリンかゼリーを。または一番上に置いて終わらせる。' },
-    cactus: { name: 'サボテン', short: 'サボテン', pts: 40, stars: 3, flat: false, min: 8, w: 0.8, prick: true,
-      feat: '上がせまい。トゲに触れた物を「チクッ」と押し返す。', tip: '回転して寝かせると扱いやすい。鉢の側は重い。' },
-    tire: { name: 'ころがるタイヤ', short: 'タイヤ', pts: 35, stars: 3, flat: false, round: true, min: 8, w: 0.6, bounce: 0.35,
-      feat: '丸くて少し跳ねる。止まらずに転がっていく。', tip: '左右を何かで挟める場所に落とせ。' },
+    box: { name: L('段ボール箱', "Cardboard Box"), short: L('段ボール', "Box"), pts: 10, stars: 1, flat: true, min: 0, w: 1.2,
+      feat: L('素直で軽い。クソ物体界の良心。', "Light and honest. The only decent junk around."), tip: L('迷ったら土台に。でも点は低い。', "When in doubt, use it as a base. Low points, though.") },
+    jisho: { name: L('積み上がった本', "Stack of Books"), short: L('本', "Books"), pts: 12, stars: 1, flat: true, min: 0, w: 0.5,
+      feat: L('平たく重く、よく止まる救世主。一定間隔で必ず来る。', "Flat, heavy and stays put. A savior that shows up regularly."), tip: L('グラついたタワーの上に乗せて重しにすると安定する。', "Put it on top of a wobbly tower as a weight to steady it.") },
+    tofu: { name: L('つるつる豆腐', "Slippery Tofu"), short: L('豆腐', "Tofu"), pts: 20, stars: 2, flat: true, min: 0, w: 1.2, slick: true,
+      feat: L('水平なら止まるが、少しでも傾いた面だとスルスル滑る。', "Stays on flat ground, but slides off any slope."), tip: L('水平な面の真ん中へ。上に乗せた物も滑らせるので注意。', "Aim for the middle of a flat surface. Things on top slide too.") },
+    phone: { name: L('ぶるぶるスマホ', "Buzzing Phone"), short: L('スマホ', "Phone"), pts: 25, stars: 2, flat: true, min: 0, w: 1.1,
+      feat: L('細長い。予告のあと着信してブルブル震える。', "Long and thin. After a warning, it rings and vibrates."), tip: L('回転して寝かせて置け。「着信」予告が出たら揺れが収まるまで待て。', "Rotate it to lay it flat. When CALL shows up, wait for the buzzing to stop.") },
+    pudding: { name: L('ぷるぷるプリン', "Wobbly Pudding"), short: L('プリン', "Pudding"), pts: 30, stars: 2, flat: false, min: 0, w: 1.1, absorb: true, jiggle: true,
+      feat: L('上がせまく、ややツルツル。衝撃は吸収する。', "Narrow top, a bit slippery. Absorbs impacts."), tip: L('跳ねる物のクッションに最適。逆さにすると上が広くなる。', "Great cushion for bouncy stuff. Flip it for a wider top.") },
+    cat: { name: L('お昼寝ねこ', "Napping Cat"), short: L('ねこ', "Cat"), pts: 40, stars: 3, flat: true, min: 0, w: 1.1,
+      feat: L('横長で重い。「ムニャ…」のあと寝返りを打つ。', "Long and heavy. After a sleepy mumble, it rolls over."), tip: L('重いので土台向き。上に重しを乗せると寝返りが弱まる。', "Heavy, so it makes a good base. Weight on top weakens the roll.") },
+    pancake: { name: L('シロップパンケーキ', "Syrup Pancake"), short: L('パンケーキ', "Pancake"), pts: 15, stars: 1, flat: true, min: 0, w: 0.9, sticky: true,
+      feat: L('シロップでベタベタ。上に乗った物がくっついて滑らない。', "Sticky with syrup. Things on top stick and do not slide."), tip: L('豆腐や丸い物の受け皿に。ここぞという時の接着剤。', "A plate for tofu or round things. Glue for the clutch moment.") },
+    plates: { name: L('重なったお皿', "Stacked Plates"), short: L('お皿', "Plates"), pts: 15, stars: 1, flat: true, min: 0, w: 0.9,
+      feat: L('平たくて軽い。強くぶつけると「ガシャン」と揺れる。', "Flat and light. Hit them hard and they clang and shake."), tip: L('低い位置からそっと乗せる土台役。上はややツルツル。', "Place gently from low as a base. The top is a bit slippery.") },
+    ufo: { name: L('カップ焼きそば（湯切り前）', "Cup Noodles (Not Drained)"), short: L('焼きそば', "Noodles"), pts: 35, stars: 3, flat: false, min: 4, w: 1.0,
+      feat: L('麺がはみ出た側に重心がかたよっている。', "The weight is on the side where the noodles spill out."), tip: L('重い側（麺がはみ出た側）をタワーの内側に向けて置け。', "Point the heavy side (the noodle side) toward the inside of the tower.") },
+    duck: { name: L('ラバーダック', "Rubber Duck"), short: L('アヒル', "Duck"), pts: 25, stars: 2, flat: false, min: 4, w: 0.9, bounce: 0.45,
+      feat: L('軽くてよく跳ねる。着地のたびに「ピッ」。', "Light and bouncy. Squeaks every time it lands."), tip: L('跳ねるので低い所かプリンの上へ。背中は意外と平ら。', "It bounces, so go low or onto pudding. Its back is surprisingly flat.") },
+    jelly: { name: L('ぷよぷよゼリー', "Jiggly Jelly"), short: L('ゼリー', "Jelly"), pts: 25, stars: 2, flat: true, min: 4, w: 0.9, absorb: true, jiggle: true,
+      feat: L('衝撃を吸収してぷよんと揺れる。少しツルツル。', "Absorbs impacts and jiggles. A bit slippery."), tip: L('跳ねる物・重い物の受け止め役。端はすべりやすい。', "Catches bouncy and heavy things. The edges are slippery.") },
+    croissant: { name: L('クロワッサン', "Croissant"), short: L('クロワッサン', "Croissant"), pts: 25, stars: 2, flat: false, min: 4, w: 0.9,
+      feat: L('弓なりで両端が下がっている。乗せるとゆらゆら揺れる。', "Curved with drooping ends. It rocks when placed."), tip: L('回転して山を下にすると、くぼみに物を置ける。', "Rotate it hump-down to make a dip you can fill.") },
+    senpai: { name: L('怒ったトゲトゲ', "Angry Spiky Guy"), short: L('トゲトゲ', "Spiky"), pts: 50, stars: 4, flat: false, min: 6, w: 1.0, bounce: 0.65,
+      feat: L('よく跳ねる。ときどき「ムカッ」として飛び跳ねる。', "Very bouncy. Sometimes gets mad and jumps."), tip: L('プリンやゼリーの上なら跳ねない。怒りマークが出たら上に重しを。', "No bouncing on pudding or jelly. When it gets angry, put weight on it.") },
+    bowling: { name: L('ボーリング玉', "Bowling Ball"), short: L('ボーリング玉', "Bowling Ball"), pts: 40, stars: 3, flat: false, round: true, min: 6, w: 0.7,
+      feat: L('重くて丸い。平らな所でもコロコロ転がる。', "Heavy and round. Rolls even on flat ground."), tip: L('くぼみか、物と物の間に落とせ。乗ればかなり重しになる。', "Drop it into a dip or a gap. Once settled, it is a great weight.") },
+    trophy: { name: L('トロフィー', "Trophy"), short: L('トロフィー', "Trophy"), pts: 45, stars: 3, flat: true, min: 6, w: 0.8,
+      feat: L('上が広く重い頭でっかち。脚が細いのでグラつく。', "Wide, heavy top on a thin stem. Wobbly."), tip: L('真ん中に、まっすぐ。上は広いので積みやすい。', "Center and straight. The wide top is easy to stack on.") },
+    spring: { name: L('スプリングばね', "Spring"), short: L('ばね', "Spring"), pts: 35, stars: 3, flat: true, min: 6, w: 0.8, bounce: 0.85, jiggle: true,
+      feat: L('上に落ちてきた物をビヨーンと跳ね返す。', "Bounces anything that lands on it. Boing!"), tip: L('上にはプリンかゼリーを。または一番上に置いて終わらせる。', "Put pudding or jelly on it, or make it the very top.") },
+    cactus: { name: L('サボテン', "Cactus"), short: L('サボテン', "Cactus"), pts: 40, stars: 3, flat: false, min: 8, w: 0.8, prick: true,
+      feat: L('上がせまい。トゲに触れた物を「チクッ」と押し返す。', "Narrow top. Pokes away anything touching its spines."), tip: L('回転して寝かせると扱いやすい。鉢の側は重い。', "Easier when rotated to lie down. The pot side is heavy.") },
+    tire: { name: L('ころがるタイヤ', "Rolling Tire"), short: L('タイヤ', "Tire"), pts: 35, stars: 3, flat: false, round: true, min: 8, w: 0.6, bounce: 0.35,
+      feat: L('丸くて少し跳ねる。止まらずに転がっていく。', "Round and a bit bouncy. Keeps rolling."), tip: L('左右を何かで挟める場所に落とせ。', "Drop it where something blocks both sides.") },
   };
   const ORDER = ['box', 'jisho', 'pancake', 'plates', 'tofu', 'phone', 'pudding', 'jelly', 'cat', 'duck',
     'croissant', 'ufo', 'trophy', 'spring', 'bowling', 'tire', 'cactus', 'senpai'];
@@ -294,7 +294,7 @@
       ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(-10, -30, 20, 60);
       ctx.save(); ctx.translate(-30, -12); ctx.rotate(-0.1);
       ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2; ctx.strokeRect(-14, -7, 28, 14);
-      txt(ctx, 'ﾜﾚﾓﾉ', 0, 0.5, 9, '#c0392b'); ctx.restore();
+      txt(ctx, L('ﾜﾚﾓﾉ', "FRAGILE"), 0, 0.5, 9, '#c0392b'); ctx.restore();
       outline(ctx, vs);
       face(ctx, 28, 4, 0.8, r.expr);
     },
@@ -342,7 +342,7 @@
       if (!ring) { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.moveTo(-12, -34); ctx.lineTo(4, -34); ctx.lineTo(-12, -6); ctx.fill(); }
       ctx.fillStyle = INK; ctx.fillRect(-5, -40, 10, 3);
       outline(ctx, vs);
-      if (ring) txt(ctx, '着信', 0, -22, 10, INK);
+      if (ring) txt(ctx, L('着信', "CALL"), 0, -22, 10, INK);
       face(ctx, 0, 4, 0.7, r.expr, { eyeDX: 7 });
     },
     pudding(ctx, r) {
@@ -447,7 +447,7 @@
         ctx.fillStyle = '#c9ced8'; ctx.fillRect(b.x0, b.y0, b.w, 6);
       });
       outline(ctx, cup);
-      txt(ctx, '焼そば', b.cx - f * 22, b.y0 + 15.5, 11, '#ffffff');
+      txt(ctx, L('焼そば', "NOODLE"), b.cx - f * 22, b.y0 + 15.5, 11, '#ffffff');
       face(ctx, b.cx + f * 16, b.y0 + 28, 0.62, r.expr, { eyeDX: 7 });
       ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2.5;
       const s = Math.sin(t * 3) * 3;
@@ -658,7 +658,7 @@
     const p = b.plugin;
     const x = b.position.x, y = b.bounds.min.y - 6;
     if (p.type === 'cat') {
-      if (p.fx.rollWarn > 0) bubble(ctx, x, y - 16, 'ムニャ…', '#fff2b8');
+      if (p.fx.rollWarn > 0) bubble(ctx, x, y - 16, L('ムニャ…', "Zzz..."), '#fff2b8');
       else if (p.expr === 'calm') {
         const k = (t * 0.6 + (p.fx.seed || 0)) % 1;
         ctx.globalAlpha = 1 - k;
@@ -668,14 +668,14 @@
         ctx.globalAlpha = 1;
       }
     } else if (p.type === 'phone') {
-      if (p.fx.ringWarn > 0) bubble(ctx, x, y - 16, '着信', '#7ff0c8');
+      if (p.fx.ringWarn > 0) bubble(ctx, x, y - 16, L('着信', "CALL"), '#7ff0c8');
       if (p.fx.ring > 0) {
         ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
         [-1, 1].forEach((d) => { for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(x, b.position.y, 30 + k * 8, d > 0 ? -0.5 : Math.PI - 0.5, d > 0 ? 0.5 : Math.PI + 0.5); ctx.stroke(); } });
         ctx.lineCap = 'butt';
       }
     } else if (p.type === 'senpai' && p.fx.madWarn > 0) {
-      bubble(ctx, x, y - 16, 'ムカッ', '#ffd2cc', '#c21d10');
+      bubble(ctx, x, y - 16, L('ムカッ', "Grr"), '#ffd2cc', '#c21d10');
     }
   }
 
