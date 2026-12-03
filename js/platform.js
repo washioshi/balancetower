@@ -5,7 +5,7 @@
  *  - 言語を決めてから（英語 / 日本語）、ゲーム本体のスクリプトを順に読み込む。
  * ========================================================= */
 (function () {
-  const VERSION = '10';
+  const VERSION = '11';
   const SDK_URL = 'https://sdk.crazygames.com/crazygames-sdk-v3.js';
   const GAME_SCRIPTS = [
     'js/lib/matter.min.js', 'js/config.js', 'js/audio.js', 'js/objects.js', 'js/save.js',
@@ -17,11 +17,13 @@
   let sdk = null;          // window.CrazyGames.SDK（使えるときだけ）
   let adBusy = false;
 
-  function loadScript(src, timeoutMs) {
+  function loadScript(src, timeoutMs, unordered) {
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
       s.src = src;
-      s.async = false;
+      // ゲーム本体は順番どおりに実行する（async=false）。SDK は順番待ちに混ぜない
+      // （応答しない SDK のせいで、後ろのゲーム本体まで止まらないように）
+      s.async = !!unordered;
       let done = false;
       const fin = (ok) => { if (done) return; done = true; ok ? resolve() : reject(new Error('load failed: ' + src)); };
       s.onload = () => fin(true);
@@ -33,13 +35,27 @@
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 
   /* ---------- SDK ---------- */
+  /* CrazyGames の中（iframe で crazygames.com に埋め込まれたとき）だけ SDK を使う。
+     GitHub Pages などの単独ページでは SDK の初期化が最大6秒待たされるので、最初から読まない。 */
+  function sdkWanted() {
+    if (location.protocol === 'file:' || params.has('nosdk')) return null;
+    if (params.has('sdk')) return { loadMs: 6000, initMs: 6000 };
+    let inFrame = true;
+    try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
+    let hint = document.referrer || '';
+    try { if (location.ancestorOrigins) hint += ' ' + Array.from(location.ancestorOrigins).join(' '); } catch (e) {}
+    if (/crazygames\./i.test(hint)) return { loadMs: 6000, initMs: 6000 };
+    if (inFrame) return { loadMs: 2500, initMs: 2500 };   // 埋め込み元が分からない場合だけ、短い待ちで試す
+    return null;                                            // 単独ページ（GitHub Pages・ローカル）は SDK なし
+  }
   async function initSdk() {
-    if (location.protocol === 'file:' || params.has('nosdk')) return;
+    const want = sdkWanted();
+    if (!want) return;
     try {
-      await loadScript(SDK_URL, 6000);
+      await loadScript(SDK_URL, want.loadMs, true);
       const S = window.CrazyGames && window.CrazyGames.SDK;
       if (!S) return;
-      await withTimeout(S.init(), 6000);
+      await withTimeout(S.init(), want.initMs);
       if (S.environment === 'disabled') return;   // CrazyGames 以外のドメイン
       sdk = S;
     } catch (e) { sdk = null; }
@@ -142,9 +158,8 @@
     }
     window.LANG = pickLang();
     applyHtmlLang(window.LANG);
-    for (const src of GAME_SCRIPTS) {
-      try { await loadScript(src + '?v=' + VERSION); } catch (e) { console.error(e); }
-    }
+    // 全部を同時にダウンロードし、実行は順番どおり（async=false）。1本ずつ待つより大幅に速い
+    await Promise.all(GAME_SCRIPTS.map((src) => loadScript(src + '?v=' + VERSION).catch((e) => console.error(e))));
     if (sdk) safe(() => sdk.game.loadingStop());
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
